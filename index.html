@@ -11,7 +11,6 @@
         html {
             font-family: 'Noto Sans TC', sans-serif;
             background-color: #F4F7F9;
-            width: 100%;
             max-width: 100%;
             overflow-x: clip;
             scroll-behavior: smooth;
@@ -19,14 +18,14 @@
         body {
             font-family: 'Noto Sans TC', sans-serif;
             background-color: #F4F7F9;
-            width: 100%;
             max-width: 100%;
             min-height: 100dvh;
             margin: 0;
             padding-top: env(safe-area-inset-top);
-            padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
-            overflow-x: clip;
-            overflow-y: auto;
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            overflow-x: clip !important;
+            overflow-y: auto !important;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
             -webkit-tap-highlight-color: transparent;
@@ -55,28 +54,28 @@
         }
     </style>
 </head>
-<body class="text-slate-700 min-h-screen">
+<body class="text-slate-700 min-h-screen pb-16">
 
-    <!-- 頂部導覽列（100% 寬度，安全左右內距，309 徽章完整不貼邊） -->
-    <header class="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 py-3" style="padding-left: max(0.875rem, env(safe-area-inset-left)); padding-right: max(0.875rem, env(safe-area-inset-right));">
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3">
         <div class="max-w-4xl mx-auto flex justify-between items-center gap-2 min-w-0">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold shadow-sm shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
                     309
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                        <h1 class="text-sm sm:text-base md:text-lg font-bold text-slate-800 leading-tight">崇明國小 309班</h1>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base md:text-lg font-bold text-slate-800 leading-tight">崇明國小 309班</h1>
                         <button type="button" onclick="showSyncDiagnostic()" id="syncIndicator" class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                             連線中
                         </button>
                     </div>
-                    <p id="headerDate" class="text-[11px] sm:text-xs text-slate-400">載入日期中...</p>
+                    <p id="headerDate" class="text-xs text-slate-400">載入日期中...</p>
                 </div>
             </div>
             
-            <button type="button" id="logoutBtn" onclick="logout()" class="hidden shrink-0 flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 transition">
+            <button type="button" id="logoutBtn" onclick="logout()" class="hidden shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 transition">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 <span>登出</span>
             </button>
@@ -84,7 +83,7 @@
     </header>
 
     <!-- ==================== 1. 專屬登入驗證介面 ==================== -->
-    <main id="loginView" class="w-full max-w-md mx-auto px-3.5 sm:px-4 pt-8 md:pt-14 animate-pop">
+    <main id="loginView" class="max-w-md mx-auto px-4 pt-8 md:pt-14 animate-pop">
         <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100 space-y-6">
             <div class="text-center space-y-1.5">
                 <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-2">
@@ -103,13 +102,11 @@
                 </button>
             </div>
 
-            <!-- 家長登入表單 -->
+            <!-- 家長登入表單（只需輸入學號 + 記住登入） -->
             <div id="parentLoginForm" class="space-y-4">
                 <div>
-                    <label for="loginStudentIdInput" class="block text-xs font-bold text-slate-600 mb-1.5">
-                        請輸入孩子學號 <span class="text-teal-600 font-bold">(共六碼 : 113***)</span>
-                    </label>
-                    <input type="text" id="loginStudentIdInput" inputmode="numeric" maxlength="6" autocomplete="username" placeholder="例如：113***（共六碼）" onkeydown="if(event.key==='Enter') handleParentLogin()" class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <label for="loginStudentIdInput" class="block text-xs font-bold text-slate-600 mb-1.5">請輸入孩子學號</label>
+                    <input type="text" id="loginStudentIdInput" inputmode="numeric" autocomplete="username" placeholder="請輸入學號" onkeydown="if(event.key==='Enter') handleParentLogin()" class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
                 </div>
                 <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
                     <label for="rememberParentLogin" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-slate-600">
@@ -126,7 +123,7 @@
                 </button>
             </div>
 
-            <!-- 老師登入表單 -->
+            <!-- 老師登入表單（密碼不顯示於畫面 + 記住登入） -->
             <div id="teacherLoginForm" class="hidden space-y-4">
                 <div>
                     <label for="loginTeacherPwdInput" class="block text-xs font-bold text-slate-600 mb-1.5">導師管理密碼</label>
@@ -150,92 +147,109 @@
     </main>
 
     <!-- ==================== 2. 家長專屬視角 ==================== -->
-    <main id="parentView" class="hidden w-full max-w-4xl mx-auto px-3.5 sm:px-4 md:px-6 py-3.5 sm:py-4 md:py-6 space-y-3.5 sm:space-y-4 animate-pop">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 md:gap-6 items-start">
+    <main id="parentView" class="hidden max-w-4xl mx-auto p-4 md:p-6 space-y-4 animate-pop">
+        
+        <section class="bg-white rounded-2xl p-3.5 md:p-4 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-teal-700 font-bold text-sm">
+                <div class="p-1.5 bg-teal-50 rounded-lg"><i data-lucide="calendar-days" class="w-4 h-4"></i></div>
+                <span>每日聯絡簿保留區</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <select id="parentDateSelect" onchange="changeSelectedDate(this.value)" class="flex-1 sm:w-52 bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs md:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </select>
+                <button type="button" onclick="jumpToToday()" class="shrink-0 px-3 py-2 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-xs font-bold transition">
+                    回到今日
+                </button>
+            </div>
+        </section>
 
-            <!-- 左側主欄：1.姓名、2.時間、3.當日聯絡簿、4.欠繳作業、5.平日作業、6.其他作業、確認按鈕 -->
-            <div class="md:col-span-7 flex flex-col space-y-3.5 sm:space-y-4 min-w-0">
-
-                <!-- 1. 姓名 -->
-                <section class="order-1 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-slate-100">
-                    <div class="flex justify-between items-center gap-2.5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
+            
+            <div class="md:col-span-5 space-y-4 min-w-0">
+                <section class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div id="parentStudentSeatBadge" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-teal-50 text-teal-700 font-bold text-base sm:text-lg flex items-center justify-center border border-teal-100 shrink-0">
+                            <div id="parentStudentSeatBadge" class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 font-bold text-lg flex items-center justify-center border border-teal-100 shrink-0">
                                 01
                             </div>
                             <div class="min-w-0">
-                                <span id="parentStudentCodeLabel" class="block text-[11px] font-medium text-slate-400 truncate">學號 113056</span>
-                                <h2 id="parentStudentName" class="text-base sm:text-lg md:text-xl font-bold text-slate-800 truncate">黃琨翔</h2>
+                                <span id="parentStudentCodeLabel" class="text-[11px] font-medium text-slate-400">學號 113056</span>
+                                <h2 id="parentStudentName" class="text-lg md:text-xl font-bold text-slate-800 truncate">黃琨翔</h2>
                             </div>
                         </div>
                         <div id="parentStatusBadge" class="text-right shrink-0"></div>
                     </div>
                 </section>
 
-                <!-- 2. 時間（日期選擇與保留區） -->
-                <section class="order-2 bg-white rounded-2xl p-3.5 sm:p-4 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-                    <div class="flex items-center gap-2 text-teal-700 font-bold text-xs sm:text-sm min-w-0">
-                        <div class="p-1.5 bg-teal-50 rounded-lg shrink-0"><i data-lucide="calendar-days" class="w-4 h-4"></i></div>
-                        <span class="truncate">日期／每日聯絡簿保留區</span>
+                <section class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-teal-700 font-bold text-sm">
+                            <div class="p-1.5 bg-teal-50 rounded-lg"><i data-lucide="book-open" class="w-4 h-4"></i></div>
+                            <span>當日聯絡事項與叮嚀</span>
+                        </div>
+                        <span id="parentNoteDateBadge" class="text-[11px] font-bold text-slate-400"></span>
                     </div>
-                    <div class="flex items-center gap-2 min-w-0">
-                        <select id="parentDateSelect" onchange="changeSelectedDate(this.value)" class="flex-1 min-w-0 sm:w-48 bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs sm:text-sm rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                        </select>
-                        <button type="button" onclick="jumpToToday()" class="shrink-0 px-3 py-2 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-xs font-bold transition">
-                            回到今日
+                    <div id="parentDailyNote" class="text-sm text-slate-600 leading-relaxed bg-slate-50/80 p-3.5 rounded-xl whitespace-pre-line break-words">
+                    </div>
+                </section>
+
+                <section class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-cyan-700 font-bold text-sm">
+                            <div class="p-1.5 bg-cyan-50 rounded-lg"><i data-lucide="message-square-heart" class="w-4 h-4"></i></div>
+                            <span>親師交流留言板</span>
+                        </div>
+                        <span id="parentMsgCountBadge" class="text-[11px] font-bold text-slate-400">0 則紀錄</span>
+                    </div>
+
+                    <div id="parentMessageHistory" class="max-h-60 overflow-y-auto space-y-2.5 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <textarea id="parentNewMessageInput" rows="2" placeholder="有什麼想告訴老師的嗎？隨時可留言..." class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+                        <button type="button" onclick="sendParentMessage()" class="w-full py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs md:text-sm font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            送出留言給導師
                         </button>
                     </div>
                 </section>
+            </div>
 
-                <!-- 3. 當日聯絡簿 -->
-                <section class="order-3 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-slate-100 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 text-teal-700 font-bold text-xs sm:text-sm min-w-0">
-                            <div class="p-1.5 bg-teal-50 rounded-lg shrink-0"><i data-lucide="book-open" class="w-4 h-4"></i></div>
-                            <span class="truncate">當日聯絡簿</span>
-                        </div>
-                        <span id="parentNoteDateBadge" class="text-[11px] font-bold text-slate-400 shrink-0"></span>
-                    </div>
-                    <div id="parentDailyNote" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50/80 p-3 sm:p-3.5 rounded-xl whitespace-pre-line break-words">
-                    </div>
-                </section>
+            <div class="md:col-span-7 space-y-4 min-w-0">
 
-                <!-- 4. 欠繳作業 -->
-                <section id="parentMissingHomeworkCard" class="order-4 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-rose-100 space-y-2.5">
+                <section id="parentMissingHomeworkCard" class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-rose-100 space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2 text-rose-700 font-bold text-xs sm:text-sm min-w-0">
-                            <div class="p-1.5 bg-rose-50 rounded-lg shrink-0"><i data-lucide="alert-circle" class="w-4 h-4"></i></div>
-                            <span class="break-words">欠繳作業</span>
+                        <div class="flex items-center gap-2 text-rose-700 font-bold text-sm">
+                            <div class="p-1.5 bg-rose-50 rounded-lg"><i data-lucide="alert-circle" class="w-4 h-4"></i></div>
+                            <span>欠缺作業區（未完成／欠缺／遺失提醒）</span>
                         </div>
-                        <span id="parentMissingBadge" class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                        <span id="parentMissingBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                             無欠缺項目
                         </span>
                     </div>
-                    <div id="parentMissingHomeworkList" class="space-y-2 max-h-72 sm:max-h-80 overflow-y-auto pr-0.5">
+                    <div id="parentMissingHomeworkList" class="space-y-2">
                     </div>
                 </section>
 
-                <!-- 5. 平日作業（靛藍系） -->
-                <section class="order-5 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-indigo-100 space-y-2.5">
+                <section class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-slate-100 space-y-3">
                     <div class="flex justify-between items-center gap-2">
-                        <div class="flex items-center gap-2 text-indigo-700 font-bold text-xs sm:text-sm min-w-0">
-                            <div class="p-1.5 bg-indigo-50 rounded-lg shrink-0"><i data-lucide="clipboard-check" class="w-4 h-4"></i></div>
-                            <span class="truncate">平日作業</span>
+                        <div class="flex items-center gap-2 text-indigo-700 font-bold text-sm">
+                            <div class="p-1.5 bg-indigo-50 rounded-lg"><i data-lucide="clipboard-check" class="w-4 h-4"></i></div>
+                            <span>平日回家作業狀況</span>
                         </div>
-                        <span id="hwSummaryTag" class="text-[11px] sm:text-xs font-medium px-2.5 py-0.5 rounded-full shrink-0"></span>
+                        <span id="hwSummaryTag" class="text-xs font-medium px-2.5 py-0.5 rounded-full"></span>
                     </div>
                     <div id="parentHomeworkList" class="divide-y divide-slate-100"></div>
-                    <div id="parentCorrectionStats" class="pt-2.5 border-t border-slate-100 space-y-2"></div>
+                    <div id="parentCorrectionStats" class="pt-3 border-t border-slate-100 space-y-2"></div>
                 </section>
 
-                <!-- 6. 其他作業（咖啡色系） -->
-                <section class="order-6 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-amber-300/80 space-y-2.5">
+                <section class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-violet-100 space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2 text-amber-900 font-bold text-xs sm:text-sm min-w-0">
-                            <div class="p-1.5 bg-amber-100/80 text-amber-800 rounded-lg shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></div>
-                            <span class="truncate">其他作業</span>
+                        <div class="flex items-center gap-2 text-violet-700 font-bold text-sm">
+                            <div class="p-1.5 bg-violet-50 rounded-lg"><i data-lucide="layers" class="w-4 h-4"></i></div>
+                            <span>其他作業紀錄</span>
                         </div>
-                        <span id="parentExtraHwBadge" class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
+                        <span id="parentExtraHwBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
                             0 項需處理
                         </span>
                     </div>
@@ -243,65 +257,38 @@
                     </div>
                 </section>
 
-                <!-- 簽章確認按鈕 -->
-                <section class="order-9 md:order-7 bg-white rounded-2xl p-3.5 sm:p-4 card-shadow border border-slate-100 space-y-2.5">
-                    <button type="button" id="confirmBtnMain" onclick="confirmByParent()" class="w-full py-3 sm:py-3.5 px-3 rounded-xl font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
-                    </button>
-                    <button type="button" id="cancelConfirmBtn" onclick="cancelParentConfirm()" class="hidden w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
-                        不小心按錯了？取消已確認狀態
-                    </button>
-                </section>
-            </div>
-
-            <!-- 右側欄（電腦版）：親師交流留言板，下方依序為 7.課任表現 與 8.傷病通知 -->
-            <div class="md:col-span-5 flex flex-col space-y-3.5 sm:space-y-4 min-w-0">
-                <section class="order-9 md:order-1 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-slate-100 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 text-cyan-700 font-bold text-xs sm:text-sm min-w-0">
-                            <div class="p-1.5 bg-cyan-50 rounded-lg shrink-0"><i data-lucide="message-square-heart" class="w-4 h-4"></i></div>
-                            <span class="truncate">親師交流留言板</span>
-                        </div>
-                        <span id="parentMsgCountBadge" class="text-[11px] font-bold text-slate-400 shrink-0">0 則紀錄</span>
+                <section class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-slate-100 space-y-2.5">
+                    <div class="flex items-center gap-2 text-amber-700 font-bold text-sm">
+                        <div class="p-1.5 bg-amber-50 rounded-lg"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                        <span>科任課表現紀錄</span>
                     </div>
-
-                    <div id="parentMessageHistory" class="max-h-52 sm:max-h-60 overflow-y-auto space-y-2.5 bg-slate-50/80 p-2.5 sm:p-3 rounded-xl border border-slate-100">
-                    </div>
-
-                    <div class="space-y-2 pt-1">
-                        <textarea id="parentNewMessageInput" rows="2" placeholder="有什麼想告訴老師的嗎？隨時可留言..." class="w-full p-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
-                        <button type="button" onclick="sendParentMessage()" class="w-full py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-1.5">
-                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                            送出留言給導師
-                        </button>
+                    <div id="parentSpecialClass" class="text-sm text-slate-600 bg-amber-50/40 border border-amber-100/60 p-3.5 rounded-xl leading-relaxed break-words">
                     </div>
                 </section>
 
-                <!-- 7. 課任表現 -->
-                <section class="order-7 md:order-2 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-slate-100 space-y-2">
-                    <div class="flex items-center gap-2 text-amber-700 font-bold text-xs sm:text-sm">
-                        <div class="p-1.5 bg-amber-50 rounded-lg shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
-                        <span>課任表現</span>
+                <section id="parentHealthCard" class="bg-white rounded-2xl p-4 md:p-5 card-shadow border border-rose-100 space-y-2.5">
+                    <div class="flex items-center gap-2 text-rose-700 font-bold text-sm">
+                        <div class="p-1.5 bg-rose-50 rounded-lg"><i data-lucide="heart-pulse" class="w-4 h-4"></i></div>
+                        <span>在校健康與傷病通知</span>
                     </div>
-                    <div id="parentSpecialClass" class="text-xs sm:text-sm text-slate-600 bg-amber-50/40 border border-amber-100/60 p-3 sm:p-3.5 rounded-xl leading-relaxed break-words">
-                    </div>
-                </section>
-
-                <!-- 8. 傷病通知 -->
-                <section id="parentHealthCard" class="order-8 md:order-3 bg-white rounded-2xl p-3.5 sm:p-5 card-shadow border border-rose-100 space-y-2">
-                    <div class="flex items-center gap-2 text-rose-700 font-bold text-xs sm:text-sm">
-                        <div class="p-1.5 bg-rose-50 rounded-lg shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></div>
-                        <span>傷病通知</span>
-                    </div>
-                    <div id="parentHealthNote" class="text-xs sm:text-sm text-slate-700 bg-rose-50/60 border border-rose-200/70 p-3 sm:p-3.5 rounded-xl leading-relaxed min-h-[3.25rem] whitespace-pre-line break-words">
+                    <div id="parentHealthNote" class="text-sm text-slate-700 bg-rose-50/60 border border-rose-200/70 p-3.5 rounded-xl leading-relaxed min-h-[3.5rem] whitespace-pre-line break-words">
                         今日在校健康狀況良好，無傷病紀錄。
                     </div>
+                </section>
+
+                <section class="bg-white rounded-2xl p-4 card-shadow border border-slate-100 space-y-2.5">
+                    <button type="button" id="confirmBtnMain" onclick="confirmByParent()" class="w-full py-3.5 rounded-xl font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+                    </button>
+                    <button type="button" id="cancelConfirmBtn" onclick="cancelParentConfirm()" class="hidden w-full py-2.5 rounded-xl font-bold text-sm border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+                        不小心按錯了？取消已確認狀態
+                    </button>
                 </section>
             </div>
         </div>
     </main>
 
     <!-- ==================== 3. 老師管理區介面 ==================== -->
-    <main id="teacherView" class="hidden w-full max-w-4xl mx-auto px-3.5 sm:px-4 md:px-6 py-3.5 sm:py-4 md:py-6 space-y-4 animate-pop">
+    <main id="teacherView" class="hidden max-w-4xl mx-auto p-4 md:p-6 space-y-4 animate-pop">
         
         <section class="bg-white rounded-2xl p-3.5 md:p-4 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-indigo-700 font-bold text-sm">
@@ -316,30 +303,25 @@
             </div>
         </section>
 
-        <!-- 老師管理分頁列 -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1 bg-slate-200/70 p-1 rounded-xl max-w-4xl mx-auto">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-slate-200/70 p-1 rounded-xl max-w-4xl mx-auto">
             <button type="button" onclick="switchTeacherTab('overview')" id="tab-overview" class="py-2.5 text-[11px] md:text-xs font-bold rounded-lg bg-white text-teal-700 shadow-sm transition">
                 簽章總覽
             </button>
-            <button type="button" onclick="switchTeacherTab('classNote')" id="tab-classNote" class="py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
-                聯絡/平日作業
+            <button type="button" onclick="switchTeacherTab('extraBoard')" id="tab-extraBoard" class="py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
+                其他作業點名
             </button>
             <button type="button" onclick="switchTeacherTab('batchHw')" id="tab-batchHw" class="py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
                 平日作業點名
-            </button>
-            <button type="button" onclick="switchTeacherTab('extraBoard')" id="tab-extraBoard" class="py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
-                其他作業點名
             </button>
             <button type="button" onclick="switchTeacherTab('messages')" id="tab-messages" class="relative py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
                 親師留言
                 <span id="unreadMsgDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
             </button>
+            <button type="button" onclick="switchTeacherTab('classNote')" id="tab-classNote" class="py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
+                聯絡/平日作業
+            </button>
             <button type="button" onclick="switchTeacherTab('studentDetail')" id="tab-studentDetail" class="py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
                 個別紀錄
-            </button>
-            <button type="button" onclick="switchTeacherTab('unpaidTracker')" id="tab-unpaidTracker" class="relative py-2.5 text-[11px] md:text-xs font-bold rounded-lg text-slate-600 hover:text-slate-800 transition">
-                未繳/訂正總表
-                <span id="unpaidTrackerBadgeDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
             </button>
         </div>
 
@@ -366,87 +348,36 @@
             </div>
         </div>
 
-        <!-- TAB NEW: 全班未繳交／需訂正作業統計總表（依座號姓名排列） -->
-        <div id="panel-unpaidTracker" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 md:p-6 card-shadow border border-rose-100 space-y-4">
-                <div class="flex justify-between items-center flex-wrap gap-2">
-                    <div class="space-y-0.5">
-                        <h2 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5">
-                            <i data-lucide="clipboard-list" class="w-4 h-4 text-rose-600"></i>
-                            <span>全班未繳交／需訂正作業追蹤總表（依座號姓名排序）</span>
-                        </h2>
-                        <p class="text-xs text-slate-400">按座號 1～25 號排列，同生多日或重複項目集中呈現，交齊可直接點「設已繳交」核銷</p>
-                    </div>
-                    <span id="teacherUnpaidTotalBadge" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
-                        共 0 筆待處理
-                    </span>
-                </div>
-
-                <!-- 篩選列 -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                    <div class="sm:col-span-6 flex flex-wrap gap-1.5">
-                        <button type="button" onclick="setUnpaidFilterType('all')" id="unpaidFilter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white transition">
-                            全部項目
-                        </button>
-                        <button type="button" onclick="setUnpaidFilterType('unpaid')" id="unpaidFilter-unpaid" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
-                            僅未繳交／未完成
-                        </button>
-                        <button type="button" onclick="setUnpaidFilterType('correction')" id="unpaidFilter-correction" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
-                            僅需訂正
-                        </button>
-                    </div>
-                    <div class="sm:col-span-6">
-                        <select id="unpaidStudentFilterSelect" onchange="renderTeacherUnpaidTracker()" class="w-full bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500">
-                            <option value="all">全部學生（1～25號）</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- 列表區 -->
-                <div id="teacherUnpaidTrackerList" class="space-y-2.5 max-h-[34rem] overflow-y-auto pr-0.5">
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 2: 其他作業點名（每日獨立設定・咖啡色系・圖卡比照聯絡簿快捷圖卡） -->
+        <!-- TAB 2: 其他作業點名 -->
         <div id="panel-extraBoard" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 md:p-6 card-shadow border border-amber-300/80 space-y-4">
+            <div class="bg-white rounded-2xl p-4 md:p-6 card-shadow border border-violet-100 space-y-4">
                 <div class="flex justify-between items-center flex-wrap gap-2">
-                    <h2 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5 flex-wrap">
-                        <i data-lucide="layers" class="w-4 h-4 text-amber-800"></i>
-                        <span><span id="extraBoardDateLabel" class="text-amber-900"></span> 其他作業一鍵快速點名</span>
+                    <h2 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5">
+                        <i data-lucide="layers" class="w-4 h-4 text-violet-600"></i>
+                        其他作業一鍵快速點名
                     </h2>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span id="extraHwStats" class="text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full"></span>
-                        <button type="button" onclick="toggleExtraRepeatMode()" id="extraRepeatToggleBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition">
-                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                            <span>重複作業</span>
-                        </button>
-                        <button type="button" onclick="clearAllExtraHomeworkCards()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-900 border border-slate-200 transition">
+                        <span id="extraHwStats" class="text-xs font-bold text-violet-700 bg-violet-50 px-3 py-1 rounded-full"></span>
+                        <button type="button" onclick="clearAllExtraHomeworkCards()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            <span>清空當日其他作業</span>
+                            <span>全部清空</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- 像聯絡簿那邊的快捷圖卡區 -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="text-xs font-bold text-amber-900">當日其他作業圖卡（點擊選取點名；啟用「重複作業」時家長端隱藏、老師端保留）</span>
-                    </div>
-                    <div id="extraCardsTagList" class="flex flex-wrap gap-1.5"></div>
-                    <div class="flex gap-1.5 pt-0.5">
-                        <input type="text" id="newExtraCardInput" placeholder="新增當日其他作業圖卡文字（例如：考卷訂正、回條）..." onkeydown="if(event.key==='Enter') addExtraHomeworkCard()" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-700">
-                        <button type="button" onclick="addExtraHomeworkCard()" class="shrink-0 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-lg text-xs font-bold transition">
-                            ＋圖卡
-                        </button>
-                    </div>
+                <div class="flex gap-2">
+                    <input type="text" id="newExtraCardInput" placeholder="新增其他作業圖卡名稱（例如：考卷訂正、回條）..." onkeydown="if(event.key==='Enter') addExtraHomeworkCard()" class="flex-1 min-w-0 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <button type="button" onclick="addExtraHomeworkCard()" class="shrink-0 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition">
+                        新增圖卡
+                    </button>
                 </div>
+
+                <div id="extraCardsTagList" class="flex flex-wrap gap-1.5"></div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="extraHwSelect" class="block text-xs font-medium text-slate-400 mb-1">1. 選擇當日其他作業圖卡</label>
-                        <select id="extraHwSelect" onchange="renderExtraHomeworkGrid()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-700">
+                        <label for="extraHwSelect" class="block text-xs font-medium text-slate-400 mb-1">1. 選擇其他作業圖卡</label>
+                        <select id="extraHwSelect" onchange="renderExtraHomeworkGrid()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500">
                         </select>
                     </div>
 
@@ -469,26 +400,20 @@
             </div>
         </div>
 
-        <!-- TAB 3: 平日回家作業批次快速點名（靛藍系） -->
+        <!-- TAB 3: 平日回家作業批次快速點名 -->
         <div id="panel-batchHw" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 md:p-6 card-shadow border border-indigo-100 space-y-4">
+            <div class="bg-white rounded-2xl p-4 md:p-6 card-shadow border border-slate-100 space-y-4">
                 <div class="flex justify-between items-center flex-wrap gap-2">
-                    <h2 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5 flex-wrap">
+                    <h2 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5">
                         <i data-lucide="zap" class="w-4 h-4 text-indigo-600"></i>
-                        <span><span id="batchHwDateLabel" class="text-indigo-700"></span> 平日回家作業一鍵快速點名</span>
+                        平日回家作業一鍵快速點名
                     </h2>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span id="batchHwStats" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full"></span>
-                        <button type="button" onclick="toggleRegularRepeatMode()" id="regularRepeatToggleBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition">
-                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                            <span>重複作業</span>
-                        </button>
-                    </div>
+                    <span id="batchHwStats" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full"></span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="batchHwSelect" class="block text-xs font-medium text-slate-400 mb-1">1. 選擇當日平日回家作業項目</label>
+                        <label for="batchHwSelect" class="block text-xs font-medium text-slate-400 mb-1">1. 選擇平日回家作業項目</label>
                         <select id="batchHwSelect" onchange="renderBatchHomeworkGrid()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </select>
                     </div>
@@ -579,11 +504,11 @@
                     </button>
                 </div>
 
-                <!-- 管理此日平日回家作業項目 -->
+                <!-- 管理此日平日回家作業項目：上方保存圖卡 -> 點擊進下方確定區 -> 確認加入當日作業 -->
                 <div class="bg-white rounded-2xl p-4 md:p-6 card-shadow border border-slate-100 space-y-3 min-w-0">
-                    <h2 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5 flex-wrap">
+                    <h2 class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5">
                         <i data-lucide="list-plus" class="w-4 h-4 text-indigo-600"></i>
-                        <span>設定 <span id="editHwDateTitle" class="text-indigo-700"></span> 平日回家作業</span>
+                        <span>管理此日平日回家作業項目</span>
                     </h2>
 
                     <div class="space-y-1.5">
@@ -749,15 +674,6 @@
                 cardClass: 'bg-sky-50/80 border-sky-200',
                 icon: 'check-check'
             },
-            correction_done: {
-                label: '訂正完成',
-                isCompleted: true,
-                parentHint: '',
-                badgeClass: 'bg-teal-50 text-teal-700 border border-teal-200',
-                solidClass: 'bg-teal-600 text-white',
-                cardClass: 'bg-teal-50/75 border-teal-200',
-                icon: 'check-square'
-            },
             incomplete: {
                 label: '未完成',
                 isCompleted: false,
@@ -840,10 +756,14 @@
         }
 
         function createDefaultDayRecord(dateStr) {
+            const defaultHw = [
+                { id: "hw1", title: "國語習作" },
+                { id: "hw2", title: "數學習作" }
+            ];
             const studentRecords = {};
             CLASS_STUDENTS.forEach(st => {
                 studentRecords[st.id] = {
-                    hwStatus: {},
+                    hwStatus: { hw1: "submitted", hw2: "submitted" },
                     extraHwStatus: {},
                     specialClass: "今日科任課表現良好。",
                     healthNote: "今日在校健康狀況良好，無傷病紀錄。",
@@ -854,10 +774,7 @@
             return {
                 date: dateStr,
                 dailyNote: "1. 請攜帶水壺與學用品\n2. 請完成今日作業並簽名",
-                homeworkList: [],
-                extraCards: [],
-                hiddenFromParentRegular: [],
-                hiddenFromParentExtra: [],
+                homeworkList: defaultHw,
                 studentRecords: studentRecords
             };
         }
@@ -957,17 +874,9 @@
         let currentTeacherTab = 'overview';
         let selectedMsgStudentId = CLASS_STUDENTS[0].id;
         let pendingHwSelection = [];
-        let unpaidFilterType = 'all';
         let dbRef = null;
         let isCloudReady = false;
         let lastSyncDiagnostic = "正在嘗試連線至 Firebase Realtime Database...";
-
-        function getDayExtraCards(dayRec) {
-            if (!Array.isArray(dayRec.extraCards)) {
-                dayRec.extraCards = [];
-            }
-            return dayRec.extraCards;
-        }
 
         function ensureDateRecord(dateStr) {
             if (!state.recordsByDate) state.recordsByDate = {};
@@ -979,17 +888,15 @@
                 state.recordsByDate[dateStr] = createDefaultDayRecord(dateStr);
             }
             const rec = state.recordsByDate[dateStr];
-            if (!Array.isArray(rec.homeworkList)) rec.homeworkList = [];
-            if (!Array.isArray(rec.extraCards)) rec.extraCards = [];
-            if (!Array.isArray(rec.hiddenFromParentRegular)) rec.hiddenFromParentRegular = [];
-            if (!Array.isArray(rec.hiddenFromParentExtra)) rec.hiddenFromParentExtra = [];
+            if (!rec.homeworkList) rec.homeworkList = [];
             if (!rec.studentRecords) rec.studentRecords = {};
-            getDayExtraCards(rec);
 
             CLASS_STUDENTS.forEach(st => {
                 if (!rec.studentRecords[st.id]) {
+                    const defaultHwStatus = {};
+                    rec.homeworkList.forEach(h => defaultHwStatus[h.id] = 'submitted');
                     rec.studentRecords[st.id] = {
-                        hwStatus: {},
+                        hwStatus: defaultHwStatus,
                         extraHwStatus: {},
                         specialClass: "今日科任課表現良好。",
                         healthNote: "今日在校健康狀況良好，無傷病紀錄。",
@@ -1002,172 +909,6 @@
                 }
             });
             return rec;
-        }
-
-        function isHiddenFromParent(dayRec, type, itemId) {
-            if (!dayRec) return false;
-            if (type === 'regular') {
-                return Array.isArray(dayRec.hiddenFromParentRegular) && dayRec.hiddenFromParentRegular.includes(itemId);
-            }
-            if (type === 'extra') {
-                return Array.isArray(dayRec.hiddenFromParentExtra) && dayRec.hiddenFromParentExtra.includes(itemId);
-            }
-            return false;
-        }
-
-        window.toggleRegularRepeatMode = function() {
-            const dayRec = ensureDateRecord(selectedDate);
-            const hwId = document.getElementById('batchHwSelect')?.value;
-            if (!hwId) {
-                showToast("請先選擇當日平日回家作業項目");
-                return;
-            }
-            if (!Array.isArray(dayRec.hiddenFromParentRegular)) dayRec.hiddenFromParentRegular = [];
-            const idx = dayRec.hiddenFromParentRegular.indexOf(hwId);
-            if (idx >= 0) {
-                dayRec.hiddenFromParentRegular.splice(idx, 1);
-                showToast("已取消「重複作業」，家長端將恢復顯示此項作業");
-            } else {
-                dayRec.hiddenFromParentRegular.push(hwId);
-                showToast("已設為「重複作業」，家長端將隱藏此項作業（老師端仍可見）");
-            }
-            saveState();
-            updateRegularRepeatButton(dayRec, hwId);
-        };
-
-        function updateRegularRepeatButton(dayRec, hwId) {
-            const btn = document.getElementById('regularRepeatToggleBtn');
-            if (!btn) return;
-            const active = hwId && isHiddenFromParent(dayRec, 'regular', hwId);
-            btn.className = active
-                ? "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-100 text-amber-950 border border-amber-400 transition"
-                : "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition";
-            btn.innerHTML = `<i data-lucide="repeat" class="w-3.5 h-3.5"></i><span>${active ? '重複作業（家長隱藏中）' : '重複作業'}</span>`;
-            lucide.createIcons();
-        }
-
-        window.toggleExtraRepeatMode = function() {
-            const dayRec = ensureDateRecord(selectedDate);
-            const exId = document.getElementById('extraHwSelect')?.value;
-            if (!exId) {
-                showToast("請先選擇當日其他作業圖卡");
-                return;
-            }
-            if (!Array.isArray(dayRec.hiddenFromParentExtra)) dayRec.hiddenFromParentExtra = [];
-            const idx = dayRec.hiddenFromParentExtra.indexOf(exId);
-            if (idx >= 0) {
-                dayRec.hiddenFromParentExtra.splice(idx, 1);
-                showToast("已取消「重複作業」，家長端將恢復顯示此項其他作業");
-            } else {
-                dayRec.hiddenFromParentExtra.push(exId);
-                showToast("已設為「重複作業」，家長端將隱藏此項其他作業（老師端仍可見）");
-            }
-            saveState();
-            updateExtraRepeatButton(dayRec, exId);
-        };
-
-        function updateExtraRepeatButton(dayRec, exId) {
-            const btn = document.getElementById('extraRepeatToggleBtn');
-            if (!btn) return;
-            const active = exId && isHiddenFromParent(dayRec, 'extra', exId);
-            btn.className = active
-                ? "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-200 text-amber-950 border border-amber-500 transition"
-                : "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-900 border border-slate-200 transition";
-            btn.innerHTML = `<i data-lucide="repeat" class="w-3.5 h-3.5"></i><span>${active ? '重複作業（家長隱藏中）' : '重複作業'}</span>`;
-            lucide.createIcons();
-        }
-
-        function collectAllUnpaidHomeworkAcrossDates(studentId) {
-            const results = [];
-            const recordsByDate = state.recordsByDate || {};
-            const standardTodayStr = getTodayStr();
-            const eligibleDates = Object.keys(recordsByDate)
-                .filter(dateKey => dateKey <= standardTodayStr)
-                .sort((a, b) => b.localeCompare(a));
-
-            eligibleDates.forEach(dateKey => {
-                const rec = recordsByDate[dateKey];
-                if (!rec || !rec.studentRecords || !rec.studentRecords[studentId]) return;
-                const stRec = rec.studentRecords[studentId];
-
-                const dayHwList = Array.isArray(rec.homeworkList) ? rec.homeworkList : [];
-                dayHwList.forEach(hw => {
-                    if (isHiddenFromParent(rec, 'regular', hw.id)) return;
-                    const statusKey = normalizeStatus((stRec.hwStatus || {})[hw.id]);
-                    const cfg = HW_STATUS_CONFIG[statusKey];
-                    if (!cfg.isCompleted) {
-                        results.push({
-                            date: dateKey,
-                            type: 'regular',
-                            itemId: hw.id,
-                            category: '平日作業',
-                            categoryBadgeClass: 'bg-indigo-50 text-indigo-700 border border-indigo-200',
-                            title: hw.title,
-                            statusKey: statusKey,
-                            label: cfg.label,
-                            hint: cfg.parentHint,
-                            badgeClass: cfg.badgeClass,
-                            icon: cfg.icon
-                        });
-                    }
-                });
-
-                const dayExtraList = Array.isArray(rec.extraCards) ? rec.extraCards : [];
-                dayExtraList.forEach(ex => {
-                    if (isHiddenFromParent(rec, 'extra', ex.id)) return;
-                    const statusKey = normalizeStatus((stRec.extraHwStatus || {})[ex.id]);
-                    const cfg = HW_STATUS_CONFIG[statusKey];
-                    if (!cfg.isCompleted) {
-                        results.push({
-                            date: dateKey,
-                            type: 'extra',
-                            itemId: ex.id,
-                            category: '其他作業',
-                            categoryBadgeClass: 'bg-amber-100/90 text-amber-900 border border-amber-300',
-                            title: ex.title,
-                            statusKey: statusKey,
-                            label: cfg.label,
-                            hint: cfg.parentHint,
-                            badgeClass: cfg.badgeClass,
-                            icon: cfg.icon
-                        });
-                    }
-                });
-            });
-
-            return results;
-        }
-
-        function collectClassUnpaidHomework() {
-            const allRows = [];
-            CLASS_STUDENTS.forEach(st => {
-                const items = collectAllUnpaidHomeworkAcrossDates(st.id);
-                items.forEach(item => {
-                    allRows.push({
-                        studentId: st.id,
-                        seat: st.seat,
-                        studentName: st.name,
-                        ...item
-                    });
-                });
-            });
-            allRows.sort((a, b) => {
-                const seatNumA = parseInt(a.seat, 10) || 0;
-                const seatNumB = parseInt(b.seat, 10) || 0;
-                if (seatNumA !== seatNumB) return seatNumA - seatNumB;
-                const nameCmp = a.studentName.localeCompare(b.studentName, 'zh-TW');
-                if (nameCmp !== 0) return nameCmp;
-                return b.date.localeCompare(a.date);
-            });
-            return allRows;
-        }
-
-        function updateUnpaidTrackerDot() {
-            const dot = document.getElementById('unpaidTrackerBadgeDot');
-            if (!dot) return;
-            const total = collectClassUnpaidHomework().length;
-            if (total > 0) dot.classList.remove('hidden');
-            else dot.classList.add('hidden');
         }
 
         function getStudentMessages(studentId) {
@@ -1191,7 +932,7 @@
                 onValue(dbRef, (snapshot) => {
                     const cloudData = snapshot.val();
                     isCloudReady = true;
-                    lastSyncDiagnostic = "✅ 已成功連上 Firebase 雲端資料庫（class309_archive_data）！老師區與家長區資料即時同步中。";
+                    lastSyncDiagnostic = "✅ 已成功連上 Firebase 雲端資料庫！老師區與家長區資料即時同步中。";
 
                     indicator.className = "inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
                     indicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 雲端同步中`;
@@ -1232,7 +973,6 @@
             if (!Array.isArray(state.notePresetCards)) state.notePresetCards = [...DEFAULT_NOTE_PRESET_CARDS];
             if (!Array.isArray(state.homeworkPresetCards)) state.homeworkPresetCards = [...DEFAULT_HOMEWORK_PRESET_CARDS];
             localStorage.setItem('class309_archive_cache', JSON.stringify(state));
-            updateUnpaidTrackerDot();
             if (dbRef && isCloudReady) {
                 set(dbRef, state).catch(err => {
                     lastSyncDiagnostic = "❌ 寫入雲端失敗：" + err.message;
@@ -1250,9 +990,7 @@
                 if (student) renderParentView(student);
             } else if (authSession.role === 'teacher') {
                 updateUnreadMessageDot();
-                updateUnpaidTrackerDot();
                 if (currentTeacherTab === 'overview') renderTeacherOverview();
-                if (currentTeacherTab === 'unpaidTracker') renderTeacherUnpaidTracker();
                 if (currentTeacherTab === 'extraBoard') renderExtraBoardPanel();
                 if (currentTeacherTab === 'batchHw') populateBatchHomeworkSelect();
                 if (currentTeacherTab === 'messages') renderTeacherMessagesPanel();
@@ -1285,6 +1023,9 @@
             selectedDate = newDateStr;
             pendingHwSelection = [];
             ensureDateRecord(selectedDate);
+            if (authSession && authSession.role === 'teacher') {
+                saveState();
+            }
             window.routeBySession();
             showToast(`已切換至 ${selectedDate} 聯絡簿`);
         };
@@ -1323,9 +1064,7 @@
                 teacherView.classList.remove('hidden');
                 document.getElementById('teacherDatePicker').value = selectedDate;
                 populateTeacherStudentSelect();
-                populateUnpaidStudentFilterSelect();
                 updateUnreadMessageDot();
-                updateUnpaidTrackerDot();
                 window.switchTeacherTab(currentTeacherTab);
             }
         };
@@ -1354,12 +1093,12 @@
             const rememberChecked = !!document.getElementById('rememberParentLogin')?.checked;
 
             if (!codeInput) {
-                showToast("請輸入孩子的學號（共六碼：113***）");
+                showToast("請輸入孩子的學號");
                 return;
             }
             const matchedStudent = CLASS_STUDENTS.find(s => s.studentCode === codeInput);
             if (!matchedStudent) {
-                showToast("查無此學號，請重新確認六碼學號！");
+                showToast("查無此學號，請重新確認！");
                 return;
             }
 
@@ -1441,15 +1180,15 @@
             const badge = document.getElementById('parentStatusBadge');
             if (stRec.confirmed) {
                 badge.innerHTML = `
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i> 已確認
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 已確認
                     </span>
-                    <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">${stRec.confirmedTime} 簽章</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${stRec.confirmedTime} 簽章</div>
                 `;
             } else {
                 badge.innerHTML = `
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                        <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i> 待確認
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> 待確認
                     </span>
                 `;
             }
@@ -1458,95 +1197,88 @@
 
             renderParentMessageHistory(student.id);
 
-            const allUnpaidItems = collectAllUnpaidHomeworkAcrossDates(student.id);
+            const hwContainer = document.getElementById('parentHomeworkList');
+            hwContainer.innerHTML = '';
+            let attentionCount = 0;
+            const correctionItems = [];
+            const missingOrDeficientItems = [];
+
+            dayRec.homeworkList.forEach(hw => {
+                const statusKey = normalizeStatus(stRec.hwStatus[hw.id]);
+                const cfg = HW_STATUS_CONFIG[statusKey];
+                if (!cfg.isCompleted) {
+                    attentionCount++;
+                    missingOrDeficientItems.push({
+                        title: hw.title,
+                        statusKey: statusKey,
+                        label: cfg.label,
+                        hint: cfg.parentHint,
+                        badgeClass: cfg.badgeClass,
+                        icon: cfg.icon
+                    });
+                }
+                if (statusKey === 'correction') correctionItems.push(hw.title);
+
+                hwContainer.innerHTML += `
+                    <div class="py-2.5 flex justify-between items-center gap-2">
+                        <span class="text-sm font-medium text-slate-700 min-w-0 break-words">${escapeHtml(hw.title)}</span>
+                        <span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${cfg.badgeClass}">
+                            <i data-lucide="${cfg.icon}" class="w-3.5 h-3.5"></i>${cfg.label}
+                        </span>
+                    </div>
+                `;
+            });
+
             const missingBadge = document.getElementById('parentMissingBadge');
             const missingListEl = document.getElementById('parentMissingHomeworkList');
-
-            if (allUnpaidItems.length === 0) {
-                missingBadge.className = "text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+            if (missingOrDeficientItems.length === 0) {
+                missingBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
                 missingBadge.innerText = "無欠缺項目";
                 missingListEl.innerHTML = `
                     <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs text-emerald-800 flex items-center gap-2">
                         <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                        <span>截至今日的平日作業與其他作業皆已繳交或完成，沒有欠缺項目！</span>
+                        <span>今日平日回家作業皆已繳交或完成，沒有欠缺或遺失項目！</span>
                     </div>
                 `;
             } else {
-                missingBadge.className = "text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200";
-                missingBadge.innerText = `共 ${allUnpaidItems.length} 項未繳交`;
-                missingListEl.innerHTML = allUnpaidItems.map(item => `
-                    <div class="p-2.5 sm:p-3 rounded-xl bg-rose-50/45 border border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                missingBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200";
+                missingBadge.innerText = `${missingOrDeficientItems.length} 項待處理`;
+                missingListEl.innerHTML = missingOrDeficientItems.map(item => `
+                    <div class="p-3 rounded-xl bg-rose-50/45 border border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200">${escapeHtml(item.date)}</span>
-                                <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded ${item.categoryBadgeClass}">${escapeHtml(item.category)}</span>
-                                <span class="font-bold text-xs sm:text-sm text-slate-800 break-words">${escapeHtml(item.title)}</span>
-                            </div>
-                            <div class="text-[11px] sm:text-xs text-slate-500 mt-1 break-words">${escapeHtml(item.hint)}</div>
+                            <div class="font-bold text-sm text-slate-800 break-words">${escapeHtml(item.title)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5 break-words">${escapeHtml(item.hint)}</div>
                         </div>
-                        <span class="self-start sm:self-center shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg ${item.badgeClass}">
+                        <span class="self-start sm:self-center shrink-0 inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${item.badgeClass}">
                             <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>${item.label}
                         </span>
                     </div>
                 `).join('');
             }
 
-            const hwContainer = document.getElementById('parentHomeworkList');
-            hwContainer.innerHTML = '';
-            let attentionCount = 0;
-            const correctionItems = [];
-            const dayHomeworkList = Array.isArray(dayRec.homeworkList) ? dayRec.homeworkList : [];
-            const visibleRegularHw = dayHomeworkList.filter(hw => !isHiddenFromParent(dayRec, 'regular', hw.id));
-
-            if (visibleRegularHw.length === 0) {
-                hwContainer.innerHTML = `<p class="py-2.5 text-xs text-slate-400">當日無需顯示的平日回家作業。</p>`;
-            } else {
-                visibleRegularHw.forEach(hw => {
-                    const statusKey = normalizeStatus(stRec.hwStatus[hw.id]);
-                    const cfg = HW_STATUS_CONFIG[statusKey];
-                    if (!cfg.isCompleted) {
-                        attentionCount++;
-                    }
-                    if (statusKey === 'correction') correctionItems.push(hw.title);
-
-                    hwContainer.innerHTML += `
-                        <div class="py-2.5 flex justify-between items-center gap-2">
-                            <span class="text-xs sm:text-sm font-medium text-slate-700 min-w-0 break-words">${escapeHtml(hw.title)}</span>
-                            <span class="shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg ${cfg.badgeClass}">
-                                <i data-lucide="${cfg.icon}" class="w-3.5 h-3.5"></i>${cfg.label}
-                            </span>
-                        </div>
-                    `;
-                });
-            }
-
             const extraListEl = document.getElementById('parentExtraHomeworkList');
             const extraBadgeEl = document.getElementById('parentExtraHwBadge');
-            const dayExtraCards = getDayExtraCards(dayRec);
-            const visibleExtraItems = [];
-
-            dayExtraCards.forEach(ex => {
-                if (isHiddenFromParent(dayRec, 'extra', ex.id)) return;
+            const extraCards = state.extraCards || [];
+            const pendingExtra = [];
+            extraCards.forEach(ex => {
                 const statusKey = normalizeStatus((stRec.extraHwStatus || {})[ex.id]);
-                if (statusKey !== 'submitted') {
-                    visibleExtraItems.push({
-                        title: ex.title,
-                        cfg: HW_STATUS_CONFIG[statusKey]
-                    });
+                const cfg = HW_STATUS_CONFIG[statusKey];
+                if (!cfg.isCompleted) {
+                    pendingExtra.push({ title: ex.title, cfg });
                 }
             });
 
-            if (visibleExtraItems.length === 0) {
-                extraBadgeEl.className = "text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+            if (pendingExtra.length === 0) {
+                extraBadgeEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
                 extraBadgeEl.innerText = "無其他待辦";
-                extraListEl.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">目前無需顯示的其他作業項目。</p>`;
+                extraListEl.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">目前無其他作業待處理項目。</p>`;
             } else {
-                extraBadgeEl.className = "text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
-                extraBadgeEl.innerText = `${visibleExtraItems.length} 項需處理`;
-                extraListEl.innerHTML = visibleExtraItems.map(item => `
-                    <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-300/80 flex items-center justify-between gap-2">
-                        <span class="text-xs sm:text-sm font-bold text-amber-950 min-w-0 break-words">${escapeHtml(item.title)}</span>
-                        <span class="shrink-0 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg ${item.cfg.badgeClass}">${item.cfg.label}</span>
+                extraBadgeEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200";
+                extraBadgeEl.innerText = `${pendingExtra.length} 項需處理`;
+                extraListEl.innerHTML = pendingExtra.map(item => `
+                    <div class="p-2.5 rounded-xl bg-violet-50/50 border border-violet-100 flex items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-slate-800 min-w-0 break-words">${escapeHtml(item.title)}</span>
+                        <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg ${item.cfg.badgeClass}">${item.cfg.label}</span>
                     </div>
                 `).join('');
             }
@@ -1554,42 +1286,42 @@
             const corrStatsEl = document.getElementById('parentCorrectionStats');
             if (correctionItems.length > 0) {
                 corrStatsEl.innerHTML = `
-                    <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-2.5 sm:p-3 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] sm:text-xs font-bold text-amber-800 flex items-center gap-1.5">
-                                <i data-lucide="file-edit" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>當日訂正統計：共 ${correctionItems.length} 項需訂正</span>
+                    <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                                <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+                                訂正統計：共 ${correctionItems.length} 項需訂正
                             </span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900 shrink-0">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900">
                                 ${correctionItems.length} 項
                             </span>
                         </div>
                         <div class="flex flex-wrap gap-1.5 pt-0.5">
-                            ${correctionItems.map(title => `<span class="text-[11px] sm:text-xs font-medium bg-white text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md">${escapeHtml(title)}</span>`).join('')}
+                            ${correctionItems.map(title => `<span class="text-xs font-medium bg-white text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md">${escapeHtml(title)}</span>`).join('')}
                         </div>
                     </div>
                 `;
             } else {
                 corrStatsEl.innerHTML = `
-                    <div class="bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 flex items-center justify-between text-xs text-slate-500">
                         <span class="flex items-center gap-1.5 font-medium">
-                            <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                            <span>當日訂正統計：目前無需訂正項目</span>
+                            <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            訂正統計：目前無需訂正項目
                         </span>
-                        <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">0 項</span>
+                        <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0 項</span>
                     </div>
                 `;
             }
 
             const summaryTag = document.getElementById('hwSummaryTag');
-            if (visibleRegularHw.length === 0) {
-                summaryTag.className = "text-[11px] sm:text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500";
-                summaryTag.innerText = "當日無設定作業";
+            if (dayRec.homeworkList.length === 0) {
+                summaryTag.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500";
+                summaryTag.innerText = "當日無作業";
             } else if (attentionCount === 0) {
-                summaryTag.className = "text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+                summaryTag.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
                 summaryTag.innerText = "全數完成";
             } else {
-                summaryTag.className = "text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700";
+                summaryTag.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700";
                 summaryTag.innerText = `${attentionCount} 項需留意`;
             }
 
@@ -1601,12 +1333,12 @@
             const confirmBtn = document.getElementById('confirmBtnMain');
             const cancelBtn = document.getElementById('cancelConfirmBtn');
             if (stRec.confirmed) {
-                confirmBtn.className = "w-full py-3 sm:py-3.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-emerald-50 text-emerald-700 border-2 border-emerald-500 flex items-center justify-center gap-2";
-                confirmBtn.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 shrink-0"></i><span>家長已完成確認 (${stRec.confirmedTime})</span>`;
+                confirmBtn.className = "w-full py-3.5 rounded-xl font-bold text-base bg-emerald-50 text-emerald-700 border-2 border-emerald-500 flex items-center justify-center gap-2";
+                confirmBtn.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5"></i> 家長已完成確認 (${stRec.confirmedTime})`;
                 cancelBtn.classList.remove('hidden');
             } else {
-                confirmBtn.className = "w-full py-3 sm:py-3.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white shadow-lg shadow-teal-600/20 transition flex items-center justify-center gap-2";
-                confirmBtn.innerHTML = `<i data-lucide="check-square" class="w-5 h-5 shrink-0"></i><span>請家長確認後打勾 (${selectedDate})</span>`;
+                confirmBtn.className = "w-full py-3.5 rounded-xl font-bold text-base bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white shadow-lg shadow-teal-600/20 transition flex items-center justify-center gap-2";
+                confirmBtn.innerHTML = `<i data-lucide="check-square" class="w-5 h-5"></i> 我已閱讀並確認 (${selectedDate})`;
                 cancelBtn.classList.add('hidden');
             }
 
@@ -1721,18 +1453,6 @@
             }
         }
 
-        function populateUnpaidStudentFilterSelect() {
-            const sel = document.getElementById('unpaidStudentFilterSelect');
-            if (!sel) return;
-            const prevVal = sel.value || 'all';
-            sel.innerHTML = '';
-            sel.add(new Option('全部學生（1～25號）', 'all'));
-            CLASS_STUDENTS.forEach(st => {
-                sel.add(new Option(`${st.seat}號 ${st.name}`, st.id));
-            });
-            sel.value = (prevVal === 'all' || CLASS_STUDENTS.some(s => s.id === prevVal)) ? prevVal : 'all';
-        }
-
         function updateUnreadMessageDot() {
             const pendingCount = CLASS_STUDENTS.filter(st => {
                 const msgs = getStudentMessages(st.id);
@@ -1746,14 +1466,11 @@
             }
         }
 
-        const TEACHER_TABS = ['overview', 'classNote', 'batchHw', 'extraBoard', 'messages', 'studentDetail', 'unpaidTracker'];
-
         window.switchTeacherTab = function(tabName) {
             currentTeacherTab = tabName;
-            TEACHER_TABS.forEach(t => {
+            ['overview', 'extraBoard', 'batchHw', 'messages', 'classNote', 'studentDetail'].forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
                 const panel = document.getElementById(`panel-${t}`);
-                if (!btn || !panel) return;
                 if (t === tabName) {
                     btn.className = "relative py-2.5 text-[11px] md:text-xs font-bold rounded-lg bg-white text-teal-700 shadow-sm transition";
                     panel.classList.remove('hidden');
@@ -1764,159 +1481,14 @@
             });
 
             if (tabName === 'overview') renderTeacherOverview();
-            if (tabName === 'classNote') loadTeacherClassNote();
+            if (tabName === 'extraBoard') renderExtraBoardPanel();
             if (tabName === 'batchHw') {
                 renderStampPalette();
                 populateBatchHomeworkSelect();
             }
-            if (tabName === 'extraBoard') renderExtraBoardPanel();
             if (tabName === 'messages') renderTeacherMessagesPanel();
+            if (tabName === 'classNote') loadTeacherClassNote();
             if (tabName === 'studentDetail') window.loadTeacherStudentForm(document.getElementById('teacherStudentSelect').value);
-            if (tabName === 'unpaidTracker') renderTeacherUnpaidTracker();
-        };
-
-        window.setUnpaidFilterType = function(filterType) {
-            unpaidFilterType = filterType;
-            ['all', 'unpaid', 'correction'].forEach(key => {
-                const btn = document.getElementById(`unpaidFilter-${key}`);
-                if (!btn) return;
-                if (key === filterType) {
-                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white transition";
-                } else {
-                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition";
-                }
-            });
-            renderTeacherUnpaidTracker();
-        };
-
-        window.renderTeacherUnpaidTracker = function() {
-            const listEl = document.getElementById('teacherUnpaidTrackerList');
-            const totalBadge = document.getElementById('teacherUnpaidTotalBadge');
-            const studentFilter = document.getElementById('unpaidStudentFilterSelect')?.value || 'all';
-            if (!listEl) return;
-
-            let rows = collectClassUnpaidHomework();
-            if (studentFilter !== 'all') {
-                rows = rows.filter(r => r.studentId === studentFilter);
-            }
-            if (unpaidFilterType === 'correction') {
-                rows = rows.filter(r => r.statusKey === 'correction');
-            } else if (unpaidFilterType === 'unpaid') {
-                rows = rows.filter(r => r.statusKey !== 'correction');
-            }
-
-            totalBadge.innerText = `共 ${rows.length} 筆待處理`;
-
-            if (rows.length === 0) {
-                listEl.innerHTML = `
-                    <div class="p-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center space-y-1">
-                        <p class="text-sm font-bold text-emerald-800">太棒了！目前篩選條件下沒有未繳交或需訂正的作業。</p>
-                        <p class="text-xs text-emerald-600">所有截至今日的平日作業與其他作業均已登記完成。</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const groupedByStudent = [];
-            rows.forEach(row => {
-                let grp = groupedByStudent.find(g => g.studentId === row.studentId);
-                if (!grp) {
-                    grp = {
-                        studentId: row.studentId,
-                        seat: row.seat,
-                        studentName: row.studentName,
-                        items: []
-                    };
-                    groupedByStudent.push(grp);
-                }
-                grp.items.push(row);
-            });
-
-            listEl.innerHTML = groupedByStudent.map(grp => `
-                <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-200/70 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold text-xs flex items-center justify-center shrink-0">${grp.seat}</span>
-                            <span class="font-bold text-sm text-slate-800">${escapeHtml(grp.studentName)}</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${grp.items.length} 項</span>
-                        </div>
-                        <button type="button" onclick="markStudentAllUnpaidResolved('${grp.studentId}', 'submitted')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
-                            此生全設已繳交
-                        </button>
-                    </div>
-                    <div class="space-y-2">
-                        ${grp.items.map(row => `
-                            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <div class="min-w-0 space-y-1">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(row.date)}</span>
-                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${row.categoryBadgeClass}">${escapeHtml(row.category)}</span>
-                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${row.badgeClass}">${row.label}</span>
-                                    </div>
-                                    <div class="font-bold text-sm text-slate-800 break-words">${escapeHtml(row.title)}</div>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'submitted')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
-                                        設已繳交
-                                    </button>
-                                    <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'madeup')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition">
-                                        設已補交
-                                    </button>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `).join('');
-        };
-
-        window.markStudentAllUnpaidResolved = function(studentId, newStatus) {
-            const studentFilter = document.getElementById('unpaidStudentFilterSelect')?.value || 'all';
-            let rows = collectClassUnpaidHomework().filter(r => r.studentId === studentId);
-            if (studentFilter !== 'all' && studentFilter !== studentId) return;
-            if (unpaidFilterType === 'correction') {
-                rows = rows.filter(r => r.statusKey === 'correction');
-            } else if (unpaidFilterType === 'unpaid') {
-                rows = rows.filter(r => r.statusKey !== 'correction');
-            }
-
-            rows.forEach(row => {
-                const rec = ensureDateRecord(row.date);
-                const stRec = rec.studentRecords[row.studentId];
-                if (!stRec) return;
-                if (row.type === 'regular') {
-                    if (!stRec.hwStatus) stRec.hwStatus = {};
-                    stRec.hwStatus[row.itemId] = newStatus;
-                } else if (row.type === 'extra') {
-                    if (!stRec.extraHwStatus) stRec.extraHwStatus = {};
-                    stRec.extraHwStatus[row.itemId] = newStatus;
-                }
-            });
-
-            saveState();
-            renderTeacherUnpaidTracker();
-            const st = CLASS_STUDENTS.find(s => s.id === studentId);
-            showToast(`已將 ${st ? st.seat + '號 ' + st.name : ''} 的 ${rows.length} 項作業設為「${HW_STATUS_CONFIG[newStatus]?.label || '已繳交'}」`);
-        };
-
-        window.markUnpaidItemResolved = function(dateStr, studentId, type, itemId, newStatus) {
-            const rec = ensureDateRecord(dateStr);
-            const stRec = rec.studentRecords[studentId];
-            if (!stRec) return;
-
-            if (type === 'regular') {
-                if (!stRec.hwStatus) stRec.hwStatus = {};
-                stRec.hwStatus[itemId] = newStatus;
-            } else if (type === 'extra') {
-                if (!stRec.extraHwStatus) stRec.extraHwStatus = {};
-                stRec.extraHwStatus[itemId] = newStatus;
-            }
-
-            saveState();
-            renderTeacherUnpaidTracker();
-            const st = CLASS_STUDENTS.find(s => s.id === studentId);
-            const label = HW_STATUS_CONFIG[newStatus]?.label || '已繳交';
-            showToast(`已將 ${st ? st.seat + '號 ' + st.name : ''}（${dateStr}）登記為「${label}」`);
         };
 
         function renderExtraStampPalette() {
@@ -1949,52 +1521,42 @@
 
         function renderExtraBoardPanel() {
             renderExtraStampPalette();
-            const dayRec = ensureDateRecord(selectedDate);
-            document.getElementById('extraBoardDateLabel').innerText = selectedDate;
-            const dayExtraCards = getDayExtraCards(dayRec);
+            const extraCards = Array.isArray(state.extraCards) ? state.extraCards : [];
+
+            const tagListEl = document.getElementById('extraCardsTagList');
+            tagListEl.innerHTML = '';
+            if (extraCards.length === 0) {
+                tagListEl.innerHTML = `<span class="text-xs text-slate-400">平時無其他作業圖卡；有需要時輸入名稱並按「新增圖卡」，新增後會持續保留直到你刪除。</span>`;
+            } else {
+                extraCards.forEach(ex => {
+                    tagListEl.innerHTML += `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-50 text-violet-800 border border-violet-200">
+                            <button type="button" onclick="selectExtraHomeworkFromTag('${ex.id}')">${escapeHtml(ex.title)}</button>
+                            <button type="button" onclick="deleteExtraHomeworkCard('${ex.id}')" class="text-violet-400 hover:text-rose-600" title="刪除">×</button>
+                        </span>
+                    `;
+                });
+            }
 
             const sel = document.getElementById('extraHwSelect');
             const prevVal = sel.value;
             sel.innerHTML = '';
 
-            if (dayExtraCards.length === 0) {
-                sel.add(new Option("此日尚未新增其他作業圖卡", ""));
-                document.getElementById('extraHwGrid').innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">此日尚未新增其他作業圖卡</p>`;
+            if (extraCards.length === 0) {
+                sel.add(new Option("請先新增其他作業圖卡", ""));
+                document.getElementById('extraHwGrid').innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">尚未新增其他作業圖卡</p>`;
                 document.getElementById('extraHwStats').innerText = "0 項圖卡";
-                updateExtraRepeatButton(dayRec, "");
-            } else {
-                dayExtraCards.forEach(ex => {
-                    sel.add(new Option(ex.title, ex.id));
-                });
-                if (prevVal && dayExtraCards.some(h => h.id === prevVal)) {
-                    sel.value = prevVal;
-                }
+                return;
             }
 
-            const activeExId = sel.value;
-            const tagListEl = document.getElementById('extraCardsTagList');
-            if (dayExtraCards.length === 0) {
-                tagListEl.innerHTML = `<span class="text-xs text-slate-400">${selectedDate} 尚未新增其他作業圖卡，請在下方輸入並按「＋圖卡」。</span>`;
-            } else {
-                tagListEl.innerHTML = dayExtraCards.map(ex => {
-                    const isSelected = ex.id === activeExId;
-                    const isRepeat = isHiddenFromParent(dayRec, 'extra', ex.id);
-                    return `
-                        <span class="inline-flex items-center gap-1 rounded-lg border text-xs font-bold transition ${isSelected
-                            ? 'bg-amber-200/90 border-amber-500 text-amber-950 ring-1 ring-amber-500'
-                            : 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100/80'}">
-                            <button type="button" onclick="selectExtraHomeworkFromTag('${ex.id}')" class="px-2.5 py-1 rounded-l-lg transition">
-                                ＋ ${escapeHtml(ex.title)}${isRepeat ? ' (重複)' : ''}
-                            </button>
-                            <button type="button" onclick="deleteExtraHomeworkCard('${ex.id}')" class="pr-1.5 text-amber-700/70 hover:text-rose-600" title="移除此其他作業圖卡">×</button>
-                        </span>
-                    `;
-                }).join('');
-            }
+            extraCards.forEach(ex => {
+                sel.add(new Option(ex.title, ex.id));
+            });
 
-            if (activeExId) {
-                window.renderExtraHomeworkGrid();
+            if (prevVal && extraCards.some(h => h.id === prevVal)) {
+                sel.value = prevVal;
             }
+            window.renderExtraHomeworkGrid();
         }
 
         window.selectExtraHomeworkFromTag = function(exId) {
@@ -2002,7 +1564,6 @@
             if (sel) {
                 sel.value = exId;
                 window.renderExtraHomeworkGrid();
-                renderExtraBoardPanel();
             }
         };
 
@@ -2010,18 +1571,17 @@
             const dayRec = ensureDateRecord(selectedDate);
             const exId = document.getElementById('extraHwSelect').value;
             const grid = document.getElementById('extraHwGrid');
-            updateExtraRepeatButton(dayRec, exId);
             if (!exId) return;
 
             grid.innerHTML = '';
-            let submittedCount = 0;
+            let completedCount = 0;
 
             CLASS_STUDENTS.forEach(st => {
                 const stRec = dayRec.studentRecords[st.id];
                 if (!stRec.extraHwStatus) stRec.extraHwStatus = {};
                 const statusKey = normalizeStatus(stRec.extraHwStatus[exId]);
                 const cfg = HW_STATUS_CONFIG[statusKey];
-                if (statusKey === 'submitted') submittedCount++;
+                if (cfg.isCompleted) completedCount++;
 
                 grid.innerHTML += `
                     <button type="button" onclick="applyBatchExtraHw('${st.id}', '${exId}')" class="flex items-center justify-between p-2.5 rounded-xl border text-left transition active:scale-[0.97] ${cfg.cardClass}">
@@ -2036,7 +1596,7 @@
                 `;
             });
 
-            document.getElementById('extraHwStats').innerText = `已繳交 ${submittedCount} / ${CLASS_STUDENTS.length}`;
+            document.getElementById('extraHwStats').innerText = `完成 ${completedCount} / ${CLASS_STUDENTS.length}`;
         };
 
         window.applyBatchExtraHw = function(studentId, exId) {
@@ -2051,7 +1611,7 @@
                 stRec.extraHwStatus[exId] = STATUS_KEYS[nextIdx];
             } else {
                 const currentKey = normalizeStatus(stRec.extraHwStatus[exId]);
-                stRec.extraHwStatus[exId] = (currentKey === activeExtraStampMode) ? 'unsubmitted' : activeExtraStampMode;
+                stRec.extraHwStatus[exId] = (currentKey === activeExtraStampMode) ? 'submitted' : activeExtraStampMode;
             }
 
             saveState();
@@ -2076,57 +1636,63 @@
             const title = input.value.trim();
             if (!title) return;
 
-            const dayRec = ensureDateRecord(selectedDate);
-            const dayExtraCards = getDayExtraCards(dayRec);
-            const newId = `ex_${selectedDate}_${Date.now()}`;
-            dayExtraCards.push({ id: newId, title: title });
+            if (!Array.isArray(state.extraCards)) state.extraCards = [];
+            const newId = 'ex_' + Date.now();
+            state.extraCards.push({ id: newId, title: title });
 
+            const dayRec = ensureDateRecord(selectedDate);
             CLASS_STUDENTS.forEach(s => {
                 if (!dayRec.studentRecords[s.id].extraHwStatus) dayRec.studentRecords[s.id].extraHwStatus = {};
-                dayRec.studentRecords[s.id].extraHwStatus[newId] = 'unsubmitted';
+                dayRec.studentRecords[s.id].extraHwStatus[newId] = 'submitted';
             });
 
             input.value = '';
             saveState();
-            document.getElementById('extraHwSelect').value = newId;
             renderExtraBoardPanel();
-            showToast(`已新增 ${selectedDate} 其他作業圖卡「${title}」`);
+            document.getElementById('extraHwSelect').value = newId;
+            window.renderExtraHomeworkGrid();
+            showToast(`已新增其他作業圖卡「${title}」，將持續保留直到刪除`);
         };
 
         window.deleteExtraHomeworkCard = function(exId) {
-            const dayRec = ensureDateRecord(selectedDate);
-            dayRec.extraCards = getDayExtraCards(dayRec).filter(ex => ex.id !== exId);
-            dayRec.hiddenFromParentExtra = (dayRec.hiddenFromParentExtra || []).filter(id => id !== exId);
-            CLASS_STUDENTS.forEach(s => {
-                if (dayRec.studentRecords[s.id] && dayRec.studentRecords[s.id].extraHwStatus) {
-                    delete dayRec.studentRecords[s.id].extraHwStatus[exId];
+            state.extraCards = (state.extraCards || []).filter(ex => ex.id !== exId);
+            Object.keys(state.recordsByDate || {}).forEach(d => {
+                const rec = state.recordsByDate[d];
+                if (rec && rec.studentRecords) {
+                    CLASS_STUDENTS.forEach(s => {
+                        if (rec.studentRecords[s.id] && rec.studentRecords[s.id].extraHwStatus) {
+                            delete rec.studentRecords[s.id].extraHwStatus[exId];
+                        }
+                    });
                 }
             });
             saveState();
             renderExtraBoardPanel();
-            showToast("已刪除該項當日其他作業圖卡");
+            showToast("已刪除該項其他作業圖卡");
         };
 
         window.clearAllExtraHomeworkCards = function() {
-            const dayRec = ensureDateRecord(selectedDate);
-            const dayExtraCards = getDayExtraCards(dayRec);
-            if (dayExtraCards.length === 0) {
-                showToast("此日已經沒有其他作業圖卡了");
+            if (!Array.isArray(state.extraCards) || state.extraCards.length === 0) {
+                showToast("目前已經沒有其他作業圖卡了");
                 return;
             }
-            if (!confirm(`確定要清空 ${selectedDate} 的所有「其他作業圖卡」嗎？`)) return;
+            if (!confirm("確定要全部清空所有「其他作業圖卡」嗎？（清空後才會移除）")) return;
 
-            dayRec.extraCards = [];
-            dayRec.hiddenFromParentExtra = [];
-            CLASS_STUDENTS.forEach(s => {
-                if (dayRec.studentRecords[s.id]) {
-                    dayRec.studentRecords[s.id].extraHwStatus = {};
+            state.extraCards = [];
+            Object.keys(state.recordsByDate || {}).forEach(d => {
+                const rec = state.recordsByDate[d];
+                if (rec && rec.studentRecords) {
+                    CLASS_STUDENTS.forEach(s => {
+                        if (rec.studentRecords[s.id]) {
+                            rec.studentRecords[s.id].extraHwStatus = {};
+                        }
+                    });
                 }
             });
 
             saveState();
             renderExtraBoardPanel();
-            showToast(`已清空 ${selectedDate} 其他作業圖卡`);
+            showToast("已全部清空其他作業圖卡");
         };
 
         function renderTeacherMessagesPanel() {
@@ -2248,7 +1814,7 @@
             CLASS_STUDENTS.forEach(st => {
                 const stRec = dayRec.studentRecords[st.id];
                 if (stRec.confirmed) confirmedCount++;
-                const pendingHw = (dayRec.homeworkList || []).filter(hw => !HW_STATUS_CONFIG[normalizeStatus(stRec.hwStatus[hw.id])].isCompleted).length;
+                const pendingHw = dayRec.homeworkList.filter(hw => !HW_STATUS_CONFIG[normalizeStatus(stRec.hwStatus[hw.id])].isCompleted).length;
                 const msgs = getStudentMessages(st.id);
                 const hasPendingMsg = msgs.length > 0 && msgs[msgs.length - 1].sender === 'parent';
 
@@ -2332,25 +1898,22 @@
 
         function populateBatchHomeworkSelect() {
             const dayRec = ensureDateRecord(selectedDate);
-            document.getElementById('batchHwDateLabel').innerText = selectedDate;
             const sel = document.getElementById('batchHwSelect');
             const prevVal = sel.value;
             sel.innerHTML = '';
 
-            const dayHwList = Array.isArray(dayRec.homeworkList) ? dayRec.homeworkList : [];
-            if (dayHwList.length === 0) {
-                sel.add(new Option(`${selectedDate} 尚未設定平日回家作業`, ""));
-                document.getElementById('batchHwGrid').innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">請先至「聯絡/平日作業」分頁設定 ${selectedDate} 的作業項目</p>`;
+            if (dayRec.homeworkList.length === 0) {
+                sel.add(new Option("此日尚未建立平日回家作業", ""));
+                document.getElementById('batchHwGrid').innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">請先至「聯絡/平日作業」分頁新增作業項目</p>`;
                 document.getElementById('batchHwStats').innerText = "0 項作業";
-                updateRegularRepeatButton(dayRec, "");
                 return;
             }
 
-            dayHwList.forEach(hw => {
+            dayRec.homeworkList.forEach(hw => {
                 sel.add(new Option(hw.title, hw.id));
             });
 
-            if (prevVal && dayHwList.some(h => h.id === prevVal)) {
+            if (prevVal && dayRec.homeworkList.some(h => h.id === prevVal)) {
                 sel.value = prevVal;
             }
             window.renderBatchHomeworkGrid();
@@ -2360,7 +1923,6 @@
             const dayRec = ensureDateRecord(selectedDate);
             const hwId = document.getElementById('batchHwSelect').value;
             const grid = document.getElementById('batchHwGrid');
-            updateRegularRepeatButton(dayRec, hwId);
             if (!hwId) return;
 
             grid.innerHTML = '';
@@ -2421,7 +1983,6 @@
         function loadTeacherClassNote() {
             const dayRec = ensureDateRecord(selectedDate);
             document.getElementById('editNoteDateTitle').innerText = selectedDate;
-            document.getElementById('editHwDateTitle').innerText = selectedDate;
             document.getElementById('editGlobalNote').value = dayRec.dailyNote;
 
             const noteCardsEl = document.getElementById('dailyNotePresetCards');
@@ -2445,15 +2006,12 @@
                 const isSelected = d === selectedDate;
                 const rec = state.recordsByDate[d];
                 const confirmedNum = CLASS_STUDENTS.filter(s => rec.studentRecords && rec.studentRecords[s.id] && rec.studentRecords[s.id].confirmed).length;
-                const hwCount = Array.isArray(rec.homeworkList) ? rec.homeworkList.length : 0;
-                const exCount = Array.isArray(rec.extraCards) ? rec.extraCards.length : 0;
                 archiveEl.innerHTML += `
                     <button type="button" onclick="changeSelectedDate('${d}')" class="p-3 rounded-xl border text-left transition ${isSelected ? 'bg-teal-50/80 border-teal-400 ring-1 ring-teal-400' : 'bg-slate-50 border-slate-200 hover:border-teal-300'}">
                         <div class="flex justify-between items-center mb-1">
                             <span class="font-bold text-sm text-slate-800">${d} ${d === getTodayStr() ? '(今日)' : ''}</span>
                             <span class="text-[11px] font-bold text-teal-700 bg-teal-100/80 px-2 py-0.5 rounded-full">已簽 ${confirmedNum}/25</span>
                         </div>
-                        <div class="text-[11px] text-indigo-600 font-medium mb-0.5">平日作業 ${hwCount} 項・<span class="text-amber-900 font-bold">其他作業 ${exCount} 項</span></div>
                         <p class="text-xs text-slate-500 truncate">${escapeHtml(rec.dailyNote || '無聯絡事項')}</p>
                     </button>
                 `;
@@ -2499,12 +2057,7 @@
         function renderTeacherHomeworkList(dayRec) {
             const listEl = document.getElementById('teacherHomeworkList');
             listEl.innerHTML = '';
-            const list = Array.isArray(dayRec.homeworkList) ? dayRec.homeworkList : [];
-            if (list.length === 0) {
-                listEl.innerHTML = `<p class="py-2.5 text-xs text-slate-400">${selectedDate} 尚未設定平日回家作業。</p>`;
-                return;
-            }
-            list.forEach(hw => {
+            (dayRec.homeworkList || []).forEach(hw => {
                 listEl.innerHTML += `
                     <div class="py-2.5 flex justify-between items-center gap-2">
                         <span class="text-sm text-slate-700 min-w-0 break-words">${escapeHtml(hw.title)}</span>
@@ -2574,7 +2127,7 @@
             let addedCount = 0;
 
             pendingHwSelection.forEach((title, i) => {
-                const newId = `hw_${selectedDate}_${Date.now()}_${i}`;
+                const newId = 'hw_' + Date.now() + '_' + i;
                 dayRec.homeworkList.push({ id: newId, title: title });
                 CLASS_STUDENTS.forEach(s => {
                     dayRec.studentRecords[s.id].hwStatus[newId] = 'submitted';
@@ -2586,7 +2139,7 @@
             saveState();
             renderHomeworkPresetCardsAndStaging();
             renderTeacherHomeworkList(dayRec);
-            showToast(`已確認加入 ${addedCount} 項 ${selectedDate} 作業並同步雲端`);
+            showToast(`已確認加入 ${addedCount} 項當日作業並同步雲端`);
         };
 
         window.insertCardIntoDailyNote = function(cardIndex) {
@@ -2640,7 +2193,7 @@
             if (!title) return;
 
             const dayRec = ensureDateRecord(selectedDate);
-            const newId = `hw_${selectedDate}_${Date.now()}`;
+            const newId = 'hw_' + Date.now();
             dayRec.homeworkList.push({ id: newId, title: title });
             CLASS_STUDENTS.forEach(s => {
                 dayRec.studentRecords[s.id].hwStatus[newId] = 'submitted';
@@ -2649,19 +2202,18 @@
             input.value = '';
             saveState();
             renderTeacherHomeworkList(dayRec);
-            showToast(`已新增 ${selectedDate} 平日回家作業項目並同步雲端`);
+            showToast("已新增平日回家作業項目並同步雲端");
         };
 
         window.deleteHomeworkItem = function(hwId) {
             const dayRec = ensureDateRecord(selectedDate);
             dayRec.homeworkList = dayRec.homeworkList.filter(h => h.id !== hwId);
-            dayRec.hiddenFromParentRegular = (dayRec.hiddenFromParentRegular || []).filter(id => id !== hwId);
             CLASS_STUDENTS.forEach(s => {
                 delete dayRec.studentRecords[s.id].hwStatus[hwId];
             });
             saveState();
             renderTeacherHomeworkList(dayRec);
-            showToast("已刪除該項當日平日回家作業並同步");
+            showToast("已刪除該項平日回家作業並同步");
         };
 
         window.loadTeacherStudentForm = function(studentId) {
@@ -2676,28 +2228,23 @@
             const toggleContainer = document.getElementById('teacherStudentHwToggles');
             toggleContainer.innerHTML = '';
 
-            const dayHwList = Array.isArray(dayRec.homeworkList) ? dayRec.homeworkList : [];
-            if (dayHwList.length === 0) {
-                toggleContainer.innerHTML = `<p class="text-xs text-slate-400 p-2.5 rounded-xl bg-slate-50">${selectedDate} 尚未設定平日回家作業。</p>`;
-            } else {
-                dayHwList.forEach(hw => {
-                    const currentKey = normalizeStatus(stRec.hwStatus[hw.id]);
-                    const cfg = HW_STATUS_CONFIG[currentKey];
+            dayRec.homeworkList.forEach(hw => {
+                const currentKey = normalizeStatus(stRec.hwStatus[hw.id]);
+                const cfg = HW_STATUS_CONFIG[currentKey];
 
-                    const optionsHtml = STATUS_KEYS.map(k => 
-                        `<option value="${k}" ${k === currentKey ? 'selected' : ''}>${HW_STATUS_CONFIG[k].label}</option>`
-                    ).join('');
+                const optionsHtml = STATUS_KEYS.map(k => 
+                    `<option value="${k}" ${k === currentKey ? 'selected' : ''}>${HW_STATUS_CONFIG[k].label}</option>`
+                ).join('');
 
-                    toggleContainer.innerHTML += `
-                        <div class="flex justify-between items-center p-2.5 rounded-xl border ${cfg.cardClass}">
-                            <span class="text-sm font-medium text-slate-700 pr-2">${escapeHtml(hw.title)}</span>
-                            <select onchange="changeSingleStudentHw('${student.id}', '${hw.id}', this.value)" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                ${optionsHtml}
-                            </select>
-                        </div>
-                    `;
-                });
-            }
+                toggleContainer.innerHTML += `
+                    <div class="flex justify-between items-center p-2.5 rounded-xl border ${cfg.cardClass}">
+                        <span class="text-sm font-medium text-slate-700 pr-2">${escapeHtml(hw.title)}</span>
+                        <select onchange="changeSingleStudentHw('${student.id}', '${hw.id}', this.value)" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                `;
+            });
 
             document.getElementById('editStudentSpecial').value = stRec.specialClass;
             document.getElementById('editStudentHealth').value = stRec.healthNote;
