@@ -1840,9 +1840,6 @@
                             <span class="font-bold text-sm text-slate-800">${escapeHtml(grp.studentName)}</span>
                             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${grp.items.length} 項</span>
                         </div>
-                        <button type="button" onclick="markStudentAllUnpaidResolved('${grp.studentId}', 'madeup')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
-                            此生全設已補交
-                        </button>
                     </div>
                     <div class="space-y-2">
                         ${grp.items.map(row => `
@@ -1868,35 +1865,6 @@
                     </div>
                 </div>
             `).join('');
-        };
-
-        window.markStudentAllUnpaidResolved = function(studentId, newStatus) {
-            const studentFilter = document.getElementById('unpaidStudentFilterSelect')?.value || 'all';
-            let rows = collectClassUnpaidHomework().filter(r => r.studentId === studentId);
-            if (studentFilter !== 'all' && studentFilter !== studentId) return;
-            if (unpaidFilterType === 'correction') {
-                rows = rows.filter(r => r.statusKey === 'correction');
-            } else if (unpaidFilterType === 'unpaid') {
-                rows = rows.filter(r => r.statusKey !== 'correction');
-            }
-
-            rows.forEach(row => {
-                const rec = ensureDateRecord(row.date);
-                const stRec = rec.studentRecords[row.studentId];
-                if (!stRec) return;
-                if (row.type === 'regular') {
-                    if (!stRec.hwStatus) stRec.hwStatus = {};
-                    stRec.hwStatus[row.itemId] = newStatus;
-                } else if (row.type === 'extra') {
-                    if (!stRec.extraHwStatus) stRec.extraHwStatus = {};
-                    stRec.extraHwStatus[row.itemId] = newStatus;
-                }
-            });
-
-            saveState();
-            renderTeacherUnpaidTracker();
-            const st = CLASS_STUDENTS.find(s => s.id === studentId);
-            showToast(`已將 ${st ? st.seat + '號 ' + st.name : ''} 的 ${rows.length} 項作業設為「${HW_STATUS_CONFIG[newStatus]?.label || '已補交'}」`);
         };
 
         window.markUnpaidItemResolved = function(dateStr, studentId, type, itemId, newStatus) {
