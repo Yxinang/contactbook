@@ -458,9 +458,23 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="block text-xs font-medium text-slate-400">2. 選擇點擊學生時要套用的狀態（蓋章模式）</label>
+                        <label class="block text-xs font-medium text-slate-400">2. 選擇狀態（點擊會放入下方循環框，上方狀態保留不變）</label>
                         <div id="extraStampPalette" class="flex flex-wrap gap-1.5"></div>
                     </div>
+                </div>
+
+                <!-- 雙槽循環區（2 個空位置，咖啡色系） -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-300/80 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                            <span>循環點名框（2 個位置：點上方狀態放入；點學生會依序在兩格間切換）</span>
+                        </span>
+                        <button type="button" onclick="clearAllExtraCycleSlots()" class="text-[11px] font-bold text-amber-800 hover:text-rose-600 underline">
+                            全部清空
+                        </button>
+                    </div>
+                    <div id="extraCycleSlots" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <div class="pt-2 flex gap-2 flex-wrap border-t border-slate-100">
@@ -715,6 +729,7 @@
         const SESSION_KEY = "class309_auth_session_v4";
         const REMEMBER_CRED_KEY = "class309_remembered_cred_v1";
         const BATCH_CYCLE_SLOTS_KEY = "class309_batch_cycle_slots_v1";
+        const EXTRA_CYCLE_SLOTS_KEY = "class309_extra_cycle_slots_v1";
 
         const STUDENT_NAMES = [
             "黃琨翔", "陳秉軒", "杜晨翔", "劉景碩", "王宇童",
@@ -842,9 +857,9 @@
 
         const STATUS_KEYS = Object.keys(HW_STATUS_CONFIG);
 
-        function loadBatchCycleSlots() {
+        function loadCycleSlotsByKey(storageKey) {
             try {
-                const raw = localStorage.getItem(BATCH_CYCLE_SLOTS_KEY);
+                const raw = localStorage.getItem(storageKey);
                 const parsed = raw ? JSON.parse(raw) : null;
                 if (parsed && Array.isArray(parsed.slots)) {
                     const s0 = HW_STATUS_CONFIG[parsed.slots[0]] ? parsed.slots[0] : null;
@@ -856,10 +871,26 @@
             return { slots: [null, null], targetSlot: 0 };
         }
 
-        function saveBatchCycleSlots() {
+        function saveCycleSlotsByKey(storageKey, data) {
             try {
-                localStorage.setItem(BATCH_CYCLE_SLOTS_KEY, JSON.stringify(batchCycleState));
+                localStorage.setItem(storageKey, JSON.stringify(data));
             } catch (e) {}
+        }
+
+        function loadBatchCycleSlots() {
+            return loadCycleSlotsByKey(BATCH_CYCLE_SLOTS_KEY);
+        }
+
+        function saveBatchCycleSlots() {
+            saveCycleSlotsByKey(BATCH_CYCLE_SLOTS_KEY, batchCycleState);
+        }
+
+        function loadExtraCycleSlots() {
+            return loadCycleSlotsByKey(EXTRA_CYCLE_SLOTS_KEY);
+        }
+
+        function saveExtraCycleSlots() {
+            saveCycleSlotsByKey(EXTRA_CYCLE_SLOTS_KEY, extraCycleState);
         }
 
         function normalizeStatus(val) {
@@ -1002,7 +1033,8 @@
         let selectedDate = TODAY_STR;
         let activeStampMode = 'submitted';
         let batchCycleState = loadBatchCycleSlots();
-        let activeExtraStampMode = 'cycle';
+        let activeExtraStampMode = 'submitted';
+        let extraCycleState = loadExtraCycleSlots();
         let currentTeacherTab = 'overview';
         let selectedMsgStudentId = CLASS_STUDENTS[0].id;
         let pendingHwSelection = [];
@@ -2104,31 +2136,95 @@
             if (!palette) return;
             palette.innerHTML = '';
 
-            const isCycle = activeExtraStampMode === 'cycle';
-            palette.innerHTML += `
-                <button type="button" onclick="selectExtraStampMode('cycle')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${isCycle ? 'bg-slate-800 text-white border-slate-800 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                    🔄 依序切換
-                </button>
-            `;
-
             STATUS_KEYS.forEach(key => {
                 const cfg = HW_STATUS_CONFIG[key];
                 const isSelected = activeExtraStampMode === key;
                 palette.innerHTML += `
-                    <button type="button" onclick="selectExtraStampMode('${key}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isSelected ? cfg.solidClass + ' ring-2 ring-offset-1 ring-slate-400 shadow-xs' : cfg.badgeClass + ' opacity-85 hover:opacity-100'}">
+                    <button type="button" onclick="selectExtraStampMode('${key}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isSelected ? cfg.solidClass + ' ring-2 ring-offset-1 ring-amber-500 shadow-xs' : cfg.badgeClass + ' opacity-85 hover:opacity-100'}">
                         ${cfg.label}
                     </button>
                 `;
             });
         }
 
+        function renderExtraCycleSlots() {
+            const container = document.getElementById('extraCycleSlots');
+            if (!container) return;
+
+            container.innerHTML = [0, 1].map(slotIdx => {
+                const statusKey = extraCycleState.slots[slotIdx];
+                const isTarget = extraCycleState.targetSlot === slotIdx;
+                const cfg = statusKey ? HW_STATUS_CONFIG[statusKey] : null;
+
+                return `
+                    <div onclick="focusExtraCycleSlot(${slotIdx})" class="cursor-pointer rounded-xl p-2.5 border-2 transition flex items-center justify-between gap-2 ${isTarget
+                        ? 'bg-white border-amber-600 ring-2 ring-amber-200'
+                        : 'bg-white/80 border-amber-200/80 hover:border-amber-400'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isTarget ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-900'}">
+                                循環 ${slotIdx + 1}
+                            </span>
+                            ${cfg
+                                ? `<span class="text-xs font-bold px-2.5 py-1 rounded-lg ${cfg.solidClass}">${cfg.label}</span>`
+                                : `<span class="text-xs text-slate-400">空位置（點上方狀態放入）</span>`
+                            }
+                        </div>
+                        ${cfg
+                            ? `<button type="button" onclick="event.stopPropagation(); removeExtraCycleSlot(${slotIdx})" class="shrink-0 w-6 h-6 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-bold text-xs flex items-center justify-center transition" title="移除此框狀態">×</button>`
+                            : ''
+                        }
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.focusExtraCycleSlot = function(slotIdx) {
+            extraCycleState.targetSlot = slotIdx === 1 ? 1 : 0;
+            saveExtraCycleSlots();
+            renderExtraCycleSlots();
+        };
+
+        window.removeExtraCycleSlot = function(slotIdx) {
+            if (slotIdx !== 0 && slotIdx !== 1) return;
+            extraCycleState.slots[slotIdx] = null;
+            extraCycleState.targetSlot = slotIdx;
+            saveExtraCycleSlots();
+            renderExtraCycleSlots();
+            showToast(`已移除其他作業循環 ${slotIdx + 1} 框的狀態`);
+        };
+
+        window.clearAllExtraCycleSlots = function() {
+            extraCycleState.slots = [null, null];
+            extraCycleState.targetSlot = 0;
+            saveExtraCycleSlots();
+            renderExtraCycleSlots();
+            showToast("已清空其他作業循環點名框");
+        };
+
         window.selectExtraStampMode = function(mode) {
             activeExtraStampMode = mode;
+            const slots = extraCycleState.slots;
+            let assignedSlot = extraCycleState.targetSlot;
+            if (slots[0] === null && slots[1] === null) {
+                assignedSlot = 0;
+            } else if (slots[assignedSlot] !== null) {
+                const otherSlot = assignedSlot === 0 ? 1 : 0;
+                if (slots[otherSlot] === null) {
+                    assignedSlot = otherSlot;
+                }
+            }
+            slots[assignedSlot] = mode;
+            extraCycleState.targetSlot = (assignedSlot === 0 && slots[1] === null) ? 1 : assignedSlot;
+            saveExtraCycleSlots();
             renderExtraStampPalette();
+            renderExtraCycleSlots();
+            showToast(`已將「${HW_STATUS_CONFIG[mode]?.label || mode}」放入其他作業循環 ${assignedSlot + 1} 框`);
         };
 
         function renderExtraBoardPanel() {
             renderExtraStampPalette();
+            renderExtraCycleSlots();
             const dayRec = ensureDateRecord(selectedDate);
             document.getElementById('extraBoardDateLabel').innerText = selectedDate;
             const dayExtraCards = getDayExtraCards(dayRec);
@@ -2228,13 +2324,19 @@
             if (!stRec) return;
             if (!stRec.extraHwStatus) stRec.extraHwStatus = {};
 
-            if (activeExtraStampMode === 'cycle') {
-                const currentKey = normalizeStatus(stRec.extraHwStatus[exId]);
-                const nextIdx = (STATUS_KEYS.indexOf(currentKey) + 1) % STATUS_KEYS.length;
-                stRec.extraHwStatus[exId] = STATUS_KEYS[nextIdx];
+            const activeSlots = extraCycleState.slots.filter(k => k && HW_STATUS_CONFIG[k]);
+            const currentKey = normalizeStatus(stRec.extraHwStatus[exId]);
+
+            if (activeSlots.length >= 2) {
+                const idx = activeSlots.indexOf(currentKey);
+                const nextKey = idx >= 0 ? activeSlots[(idx + 1) % activeSlots.length] : activeSlots[0];
+                stRec.extraHwStatus[exId] = nextKey;
+            } else if (activeSlots.length === 1) {
+                const onlyKey = activeSlots[0];
+                stRec.extraHwStatus[exId] = (currentKey === onlyKey) ? 'unsubmitted' : onlyKey;
             } else {
-                const currentKey = normalizeStatus(stRec.extraHwStatus[exId]);
-                stRec.extraHwStatus[exId] = (currentKey === activeExtraStampMode) ? 'unsubmitted' : activeExtraStampMode;
+                const fallbackKey = HW_STATUS_CONFIG[activeExtraStampMode] ? activeExtraStampMode : 'unsubmitted';
+                stRec.extraHwStatus[exId] = (currentKey === fallbackKey) ? 'unsubmitted' : fallbackKey;
             }
 
             saveState();
