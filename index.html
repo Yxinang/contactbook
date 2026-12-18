@@ -375,7 +375,7 @@
                             <i data-lucide="clipboard-list" class="w-4 h-4 text-rose-600"></i>
                             <span>全班未繳交／需訂正作業追蹤總表（依座號姓名排序）</span>
                         </h2>
-                        <p class="text-xs text-slate-400">按座號 1～25 號排列，點選作業名稱可跳轉至該日點名頁，或直接點右側按鈕核銷</p>
+                        <p class="text-xs text-slate-400">按座號 1～25 號排列，點選作業名稱可跳轉至該日點名頁；不想再追的功課可設為「免追」移入免追／放生區</p>
                     </div>
                     <span id="teacherUnpaidTotalBadge" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
                         共 0 筆待處理
@@ -384,7 +384,7 @@
 
                 <!-- 篩選列 -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                    <div class="sm:col-span-6 flex flex-wrap gap-1.5">
+                    <div class="sm:col-span-7 flex flex-wrap gap-1.5">
                         <button type="button" onclick="setUnpaidFilterType('all')" id="unpaidFilter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white transition">
                             全部項目
                         </button>
@@ -394,8 +394,11 @@
                         <button type="button" onclick="setUnpaidFilterType('correction')" id="unpaidFilter-correction" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
                             僅需訂正
                         </button>
+                        <button type="button" onclick="setUnpaidFilterType('waived')" id="unpaidFilter-waived" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                            免追／放生區 <span id="waivedCountSpan" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700">0</span>
+                        </button>
                     </div>
-                    <div class="sm:col-span-6">
+                    <div class="sm:col-span-5">
                         <select id="unpaidStudentFilterSelect" onchange="renderTeacherUnpaidTracker()" class="w-full bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500">
                             <option value="all">全部學生（1～25號）</option>
                         </select>
@@ -421,6 +424,10 @@
                         <button type="button" onclick="toggleExtraRepeatMode()" id="extraRepeatToggleBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition">
                             <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                             <span>重複作業</span>
+                        </button>
+                        <button type="button" onclick="toggleExtraWaivedMode()" id="extraWaivedToggleBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition">
+                            <i data-lucide="archive-x" class="w-3.5 h-3.5"></i>
+                            <span>免追此項</span>
                         </button>
                         <button type="button" onclick="clearAllExtraHomeworkCards()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-900 border border-slate-200 transition">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -483,6 +490,10 @@
                             <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                             <span>重複作業</span>
                         </button>
+                        <button type="button" onclick="toggleRegularWaivedMode()" id="regularWaivedToggleBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition">
+                            <i data-lucide="archive-x" class="w-3.5 h-3.5"></i>
+                            <span>免追此項</span>
+                        </button>
                     </div>
                 </div>
 
@@ -494,9 +505,23 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="block text-xs font-medium text-slate-400">2. 選擇點擊學生時要套用的狀態（蓋章模式）</label>
+                        <label class="block text-xs font-medium text-slate-400">2. 選擇狀態（點擊會放入下方循環框，上方狀態保留不變）</label>
                         <div id="stampPalette" class="flex flex-wrap gap-1.5"></div>
                     </div>
+                </div>
+
+                <!-- 雙槽循環區（2 個空位置） -->
+                <div class="p-3.5 rounded-2xl bg-indigo-50/55 border border-indigo-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                            <span>循環點名框（2 個位置：點上方狀態放入；點學生會依序在兩格間切換）</span>
+                        </span>
+                        <button type="button" onclick="clearAllBatchCycleSlots()" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline">
+                            全部清空
+                        </button>
+                    </div>
+                    <div id="batchCycleSlots" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <div class="pt-2 flex gap-2 flex-wrap border-t border-slate-100">
@@ -689,6 +714,7 @@
         const TEACHER_ACCESS_CODE = "ni99";
         const SESSION_KEY = "class309_auth_session_v4";
         const REMEMBER_CRED_KEY = "class309_remembered_cred_v1";
+        const BATCH_CYCLE_SLOTS_KEY = "class309_batch_cycle_slots_v1";
 
         const STUDENT_NAMES = [
             "黃琨翔", "陳秉軒", "杜晨翔", "劉景碩", "王宇童",
@@ -816,6 +842,26 @@
 
         const STATUS_KEYS = Object.keys(HW_STATUS_CONFIG);
 
+        function loadBatchCycleSlots() {
+            try {
+                const raw = localStorage.getItem(BATCH_CYCLE_SLOTS_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && Array.isArray(parsed.slots)) {
+                    const s0 = HW_STATUS_CONFIG[parsed.slots[0]] ? parsed.slots[0] : null;
+                    const s1 = HW_STATUS_CONFIG[parsed.slots[1]] ? parsed.slots[1] : null;
+                    const target = (parsed.targetSlot === 1) ? 1 : 0;
+                    return { slots: [s0, s1], targetSlot: target };
+                }
+            } catch (e) {}
+            return { slots: [null, null], targetSlot: 0 };
+        }
+
+        function saveBatchCycleSlots() {
+            try {
+                localStorage.setItem(BATCH_CYCLE_SLOTS_KEY, JSON.stringify(batchCycleState));
+            } catch (e) {}
+        }
+
         function normalizeStatus(val) {
             if (val === true) return 'submitted';
             if (val === false || !val) return 'unsubmitted';
@@ -858,6 +904,8 @@
                 extraCards: [],
                 hiddenFromParentRegular: [],
                 hiddenFromParentExtra: [],
+                waivedRegular: [],
+                waivedExtra: [],
                 studentRecords: studentRecords
             };
         }
@@ -952,7 +1000,8 @@
 
         let authSession = loadSavedSession();
         let selectedDate = TODAY_STR;
-        let activeStampMode = 'cycle';
+        let activeStampMode = 'submitted';
+        let batchCycleState = loadBatchCycleSlots();
         let activeExtraStampMode = 'cycle';
         let currentTeacherTab = 'overview';
         let selectedMsgStudentId = CLASS_STUDENTS[0].id;
@@ -983,6 +1032,8 @@
             if (!Array.isArray(rec.extraCards)) rec.extraCards = [];
             if (!Array.isArray(rec.hiddenFromParentRegular)) rec.hiddenFromParentRegular = [];
             if (!Array.isArray(rec.hiddenFromParentExtra)) rec.hiddenFromParentExtra = [];
+            if (!Array.isArray(rec.waivedRegular)) rec.waivedRegular = [];
+            if (!Array.isArray(rec.waivedExtra)) rec.waivedExtra = [];
             if (!rec.studentRecords) rec.studentRecords = {};
             getDayExtraCards(rec);
 
@@ -1014,6 +1065,86 @@
             }
             return false;
         }
+
+        function isWaivedItem(dayRec, type, itemId) {
+            if (!dayRec) return false;
+            if (type === 'regular') {
+                return Array.isArray(dayRec.waivedRegular) && dayRec.waivedRegular.includes(itemId);
+            }
+            if (type === 'extra') {
+                return Array.isArray(dayRec.waivedExtra) && dayRec.waivedExtra.includes(itemId);
+            }
+            return false;
+        }
+
+        function toggleWaivedEntry(dateStr, type, itemId) {
+            const rec = ensureDateRecord(dateStr);
+            const key = type === 'extra' ? 'waivedExtra' : 'waivedRegular';
+            if (!Array.isArray(rec[key])) rec[key] = [];
+            const idx = rec[key].indexOf(itemId);
+            let nowWaived = false;
+            if (idx >= 0) {
+                rec[key].splice(idx, 1);
+                nowWaived = false;
+            } else {
+                rec[key].push(itemId);
+                nowWaived = true;
+            }
+            saveState();
+            return nowWaived;
+        }
+
+        window.toggleRegularWaivedMode = function() {
+            const dayRec = ensureDateRecord(selectedDate);
+            const hwId = document.getElementById('batchHwSelect')?.value;
+            if (!hwId) {
+                showToast("請先選擇當日平日回家作業項目");
+                return;
+            }
+            const nowWaived = toggleWaivedEntry(selectedDate, 'regular', hwId);
+            updateRegularWaivedButton(dayRec, hwId);
+            showToast(nowWaived ? "已將此項作業移入「免追／放生區」" : "已恢復此項作業追蹤");
+        };
+
+        function updateRegularWaivedButton(dayRec, hwId) {
+            const btn = document.getElementById('regularWaivedToggleBtn');
+            if (!btn) return;
+            const active = hwId && isWaivedItem(dayRec, 'regular', hwId);
+            btn.className = active
+                ? "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-700 text-white border border-slate-800 transition"
+                : "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition";
+            btn.innerHTML = `<i data-lucide="archive-x" class="w-3.5 h-3.5"></i><span>${active ? '免追中' : '免追此項'}</span>`;
+            lucide.createIcons();
+        }
+
+        window.toggleExtraWaivedMode = function() {
+            const dayRec = ensureDateRecord(selectedDate);
+            const exId = document.getElementById('extraHwSelect')?.value;
+            if (!exId) {
+                showToast("請先選擇當日其他作業圖卡");
+                return;
+            }
+            const nowWaived = toggleWaivedEntry(selectedDate, 'extra', exId);
+            updateExtraWaivedButton(dayRec, exId);
+            showToast(nowWaived ? "已將此項其他作業移入「免追／放生區」" : "已恢復此項其他作業追蹤");
+        };
+
+        function updateExtraWaivedButton(dayRec, exId) {
+            const btn = document.getElementById('extraWaivedToggleBtn');
+            if (!btn) return;
+            const active = exId && isWaivedItem(dayRec, 'extra', exId);
+            btn.className = active
+                ? "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-700 text-white border border-slate-800 transition"
+                : "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition";
+            btn.innerHTML = `<i data-lucide="archive-x" class="w-3.5 h-3.5"></i><span>${active ? '免追中' : '免追此項'}</span>`;
+            lucide.createIcons();
+        }
+
+        window.toggleWaivedFromTracker = function(dateStr, type, itemId) {
+            const nowWaived = toggleWaivedEntry(dateStr, type, itemId);
+            renderTeacherUnpaidTracker();
+            showToast(nowWaived ? "已移入「免追／放生區」，不再列入欠繳提醒" : "已恢復追蹤，回到待處理清單");
+        };
 
         window.toggleRegularRepeatMode = function() {
             const dayRec = ensureDateRecord(selectedDate);
@@ -1077,7 +1208,7 @@
             lucide.createIcons();
         }
 
-        function collectAllUnpaidHomeworkAcrossDates(studentId) {
+        function collectHomeworkAcrossDates(studentId, includeWaived = false) {
             const results = [];
             const recordsByDate = state.recordsByDate || {};
             const standardTodayStr = getTodayStr();
@@ -1093,9 +1224,12 @@
                 const dayHwList = Array.isArray(rec.homeworkList) ? rec.homeworkList : [];
                 dayHwList.forEach(hw => {
                     if (isHiddenFromParent(rec, 'regular', hw.id)) return;
+                    const waived = isWaivedItem(rec, 'regular', hw.id);
+                    if (!includeWaived && waived) return;
+                    if (includeWaived && !waived) return;
                     const statusKey = normalizeStatus((stRec.hwStatus || {})[hw.id]);
                     const cfg = HW_STATUS_CONFIG[statusKey];
-                    if (!cfg.isCompleted) {
+                    if (waived || !cfg.isCompleted) {
                         results.push({
                             date: dateKey,
                             type: 'regular',
@@ -1104,10 +1238,11 @@
                             categoryBadgeClass: 'bg-indigo-50 text-indigo-700 border border-indigo-200',
                             title: hw.title,
                             statusKey: statusKey,
-                            label: cfg.label,
-                            hint: cfg.parentHint,
-                            badgeClass: cfg.badgeClass,
-                            icon: cfg.icon
+                            waived: waived,
+                            label: waived ? '免追／放生' : cfg.label,
+                            hint: waived ? '導師已列入免追／放生區，不再催繳' : cfg.parentHint,
+                            badgeClass: waived ? 'bg-slate-200 text-slate-700 border border-slate-300' : cfg.badgeClass,
+                            icon: waived ? 'archive-x' : cfg.icon
                         });
                     }
                 });
@@ -1115,9 +1250,12 @@
                 const dayExtraList = Array.isArray(rec.extraCards) ? rec.extraCards : [];
                 dayExtraList.forEach(ex => {
                     if (isHiddenFromParent(rec, 'extra', ex.id)) return;
+                    const waived = isWaivedItem(rec, 'extra', ex.id);
+                    if (!includeWaived && waived) return;
+                    if (includeWaived && !waived) return;
                     const statusKey = normalizeStatus((stRec.extraHwStatus || {})[ex.id]);
                     const cfg = HW_STATUS_CONFIG[statusKey];
-                    if (!cfg.isCompleted) {
+                    if (waived || !cfg.isCompleted) {
                         results.push({
                             date: dateKey,
                             type: 'extra',
@@ -1126,10 +1264,11 @@
                             categoryBadgeClass: 'bg-amber-100/90 text-amber-900 border border-amber-300',
                             title: ex.title,
                             statusKey: statusKey,
-                            label: cfg.label,
-                            hint: cfg.parentHint,
-                            badgeClass: cfg.badgeClass,
-                            icon: cfg.icon
+                            waived: waived,
+                            label: waived ? '免追／放生' : cfg.label,
+                            hint: waived ? '導師已列入免追／放生區，不再催繳' : cfg.parentHint,
+                            badgeClass: waived ? 'bg-slate-200 text-slate-700 border border-slate-300' : cfg.badgeClass,
+                            icon: waived ? 'archive-x' : cfg.icon
                         });
                     }
                 });
@@ -1138,10 +1277,14 @@
             return results;
         }
 
-        function collectClassUnpaidHomework() {
+        function collectAllUnpaidHomeworkAcrossDates(studentId) {
+            return collectHomeworkAcrossDates(studentId, false);
+        }
+
+        function collectClassHomeworkRows(includeWaived = false) {
             const allRows = [];
             CLASS_STUDENTS.forEach(st => {
-                const items = collectAllUnpaidHomeworkAcrossDates(st.id);
+                const items = collectHomeworkAcrossDates(st.id, includeWaived);
                 items.forEach(item => {
                     allRows.push({
                         studentId: st.id,
@@ -1160,6 +1303,10 @@
                 return b.date.localeCompare(a.date);
             });
             return allRows;
+        }
+
+        function collectClassUnpaidHomework() {
+            return collectClassHomeworkRows(false);
         }
 
         function updateUnpaidTrackerDot() {
@@ -1800,6 +1947,7 @@
             if (tabName === 'classNote') loadTeacherClassNote();
             if (tabName === 'batchHw') {
                 renderStampPalette();
+                renderBatchCycleSlots();
                 populateBatchHomeworkSelect();
             }
             if (tabName === 'extraBoard') renderExtraBoardPanel();
@@ -1810,7 +1958,7 @@
 
         window.setUnpaidFilterType = function(filterType) {
             unpaidFilterType = filterType;
-            ['all', 'unpaid', 'correction'].forEach(key => {
+            ['all', 'unpaid', 'correction', 'waived'].forEach(key => {
                 const btn = document.getElementById(`unpaidFilter-${key}`);
                 if (!btn) return;
                 if (key === filterType) {
@@ -1826,9 +1974,16 @@
             const listEl = document.getElementById('teacherUnpaidTrackerList');
             const totalBadge = document.getElementById('teacherUnpaidTotalBadge');
             const studentFilter = document.getElementById('unpaidStudentFilterSelect')?.value || 'all';
+            const waivedCountSpan = document.getElementById('waivedCountSpan');
             if (!listEl) return;
 
-            let rows = collectClassUnpaidHomework();
+            const isWaivedView = unpaidFilterType === 'waived';
+            const waivedAllRows = collectClassHomeworkRows(true);
+            if (waivedCountSpan) {
+                waivedCountSpan.innerText = String(waivedAllRows.length);
+            }
+
+            let rows = isWaivedView ? [...waivedAllRows] : collectClassUnpaidHomework();
             if (studentFilter !== 'all') {
                 rows = rows.filter(r => r.studentId === studentFilter);
             }
@@ -1838,15 +1993,25 @@
                 rows = rows.filter(r => r.statusKey !== 'correction');
             }
 
-            totalBadge.innerText = `共 ${rows.length} 筆待處理`;
+            totalBadge.className = isWaivedView
+                ? "text-xs font-bold text-slate-700 bg-slate-100 border border-slate-300 px-3 py-1 rounded-full"
+                : "text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full";
+            totalBadge.innerText = isWaivedView ? `免追區共 ${rows.length} 筆` : `共 ${rows.length} 筆待處理`;
 
             if (rows.length === 0) {
-                listEl.innerHTML = `
-                    <div class="p-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center space-y-1">
-                        <p class="text-sm font-bold text-emerald-800">太棒了！目前篩選條件下沒有未繳交或需訂正的作業。</p>
-                        <p class="text-xs text-emerald-600">所有截至今日的平日作業與其他作業均已登記完成。</p>
-                    </div>
-                `;
+                listEl.innerHTML = isWaivedView
+                    ? `
+                        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
+                            <p class="text-sm font-bold text-slate-700">免追／放生區目前沒有項目。</p>
+                            <p class="text-xs text-slate-400">在「全部項目」中點選「設為免追」，不想再追的功課就會收在這裡。</p>
+                        </div>
+                    `
+                    : `
+                        <div class="p-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center space-y-1">
+                            <p class="text-sm font-bold text-emerald-800">太棒了！目前篩選條件下沒有未繳交或需訂正的作業。</p>
+                            <p class="text-xs text-emerald-600">所有截至今日的平日作業與其他作業均已登記完成。</p>
+                        </div>
+                    `;
                 return;
             }
 
@@ -1866,12 +2031,12 @@
             });
 
             listEl.innerHTML = groupedByStudent.map(grp => `
-                <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                <div class="p-3.5 rounded-2xl border ${isWaivedView ? 'border-slate-300 bg-slate-100/60' : 'border-slate-200 bg-slate-50/50'} space-y-2.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-200/70 pb-2">
                         <div class="flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold text-xs flex items-center justify-center shrink-0">${grp.seat}</span>
+                            <span class="w-8 h-8 rounded-xl ${isWaivedView ? 'bg-slate-600' : 'bg-teal-600'} text-white font-bold text-xs flex items-center justify-center shrink-0">${grp.seat}</span>
                             <span class="font-bold text-sm text-slate-800">${escapeHtml(grp.studentName)}</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${grp.items.length} 項</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isWaivedView ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-700'}">${grp.items.length} 項</span>
                         </div>
                     </div>
                     <div class="space-y-2">
@@ -1887,13 +2052,25 @@
                                         ${escapeHtml(row.title)} →
                                     </button>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'madeup')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition">
-                                        設已補交
-                                    </button>
-                                    <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'correction_done')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition">
-                                        設已訂正完成
-                                    </button>
+                                <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                                    ${isWaivedView
+                                        ? `
+                                            <button type="button" onclick="toggleWaivedFromTracker('${row.date}', '${row.type}', '${row.itemId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-800 text-white shadow-2xs transition">
+                                                恢復追蹤
+                                            </button>
+                                        `
+                                        : `
+                                            <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'madeup')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition">
+                                                設已補交
+                                            </button>
+                                            <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'correction_done')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition">
+                                                設已訂正完成
+                                            </button>
+                                            <button type="button" onclick="toggleWaivedFromTracker('${row.date}', '${row.type}', '${row.itemId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                                                設為免追
+                                            </button>
+                                        `
+                                    }
                                 </div>
                             </div>
                         `).join('')}
@@ -1965,6 +2142,7 @@
                 document.getElementById('extraHwGrid').innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">此日尚未新增其他作業圖卡</p>`;
                 document.getElementById('extraHwStats').innerText = "0 項圖卡";
                 updateExtraRepeatButton(dayRec, "");
+                updateExtraWaivedButton(dayRec, "");
             } else {
                 dayExtraCards.forEach(ex => {
                     sel.add(new Option(ex.title, ex.id));
@@ -1982,12 +2160,13 @@
                 tagListEl.innerHTML = dayExtraCards.map(ex => {
                     const isSelected = ex.id === activeExId;
                     const isRepeat = isHiddenFromParent(dayRec, 'extra', ex.id);
+                    const isWaived = isWaivedItem(dayRec, 'extra', ex.id);
                     return `
                         <span class="inline-flex items-center gap-1 rounded-lg border text-xs font-bold transition ${isSelected
                             ? 'bg-amber-200/90 border-amber-500 text-amber-950 ring-1 ring-amber-500'
                             : 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100/80'}">
                             <button type="button" onclick="selectExtraHomeworkFromTag('${ex.id}')" class="px-2.5 py-1 rounded-l-lg transition">
-                                ＋ ${escapeHtml(ex.title)}${isRepeat ? ' (重複)' : ''}
+                                ＋ ${escapeHtml(ex.title)}${isRepeat ? ' (重複)' : ''}${isWaived ? ' (免追)' : ''}
                             </button>
                             <button type="button" onclick="deleteExtraHomeworkCard('${ex.id}')" class="pr-1.5 text-amber-700/70 hover:text-rose-600" title="移除此其他作業圖卡">×</button>
                         </span>
@@ -2014,6 +2193,7 @@
             const exId = document.getElementById('extraHwSelect').value;
             const grid = document.getElementById('extraHwGrid');
             updateExtraRepeatButton(dayRec, exId);
+            updateExtraWaivedButton(dayRec, exId);
             if (!exId) return;
 
             grid.innerHTML = '';
@@ -2100,6 +2280,7 @@
             const dayRec = ensureDateRecord(selectedDate);
             dayRec.extraCards = getDayExtraCards(dayRec).filter(ex => ex.id !== exId);
             dayRec.hiddenFromParentExtra = (dayRec.hiddenFromParentExtra || []).filter(id => id !== exId);
+            dayRec.waivedExtra = (dayRec.waivedExtra || []).filter(id => id !== exId);
             CLASS_STUDENTS.forEach(s => {
                 if (dayRec.studentRecords[s.id] && dayRec.studentRecords[s.id].extraHwStatus) {
                     delete dayRec.studentRecords[s.id].extraHwStatus[exId];
@@ -2121,6 +2302,7 @@
 
             dayRec.extraCards = [];
             dayRec.hiddenFromParentExtra = [];
+            dayRec.waivedExtra = [];
             CLASS_STUDENTS.forEach(s => {
                 if (dayRec.studentRecords[s.id]) {
                     dayRec.studentRecords[s.id].extraHwStatus = {};
@@ -2251,7 +2433,7 @@
             CLASS_STUDENTS.forEach(st => {
                 const stRec = dayRec.studentRecords[st.id];
                 if (stRec.confirmed) confirmedCount++;
-                const pendingHw = (dayRec.homeworkList || []).filter(hw => !HW_STATUS_CONFIG[normalizeStatus(stRec.hwStatus[hw.id])].isCompleted).length;
+                const pendingHw = (dayRec.homeworkList || []).filter(hw => !isWaivedItem(dayRec, 'regular', hw.id) && !HW_STATUS_CONFIG[normalizeStatus(stRec.hwStatus[hw.id])].isCompleted).length;
                 const msgs = getStudentMessages(st.id);
                 const hasPendingMsg = msgs.length > 0 && msgs[msgs.length - 1].sender === 'parent';
 
@@ -2308,29 +2490,93 @@
 
         function renderStampPalette() {
             const palette = document.getElementById('stampPalette');
+            if (!palette) return;
             palette.innerHTML = '';
-
-            const isCycle = activeStampMode === 'cycle';
-            palette.innerHTML += `
-                <button type="button" onclick="selectStampMode('cycle')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${isCycle ? 'bg-slate-800 text-white border-slate-800 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                    🔄 依序切換
-                </button>
-            `;
 
             STATUS_KEYS.forEach(key => {
                 const cfg = HW_STATUS_CONFIG[key];
                 const isSelected = activeStampMode === key;
                 palette.innerHTML += `
-                    <button type="button" onclick="selectStampMode('${key}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isSelected ? cfg.solidClass + ' ring-2 ring-offset-1 ring-slate-400 shadow-xs' : cfg.badgeClass + ' opacity-85 hover:opacity-100'}">
+                    <button type="button" onclick="selectStampMode('${key}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isSelected ? cfg.solidClass + ' ring-2 ring-offset-1 ring-indigo-400 shadow-xs' : cfg.badgeClass + ' opacity-85 hover:opacity-100'}">
                         ${cfg.label}
                     </button>
                 `;
             });
         }
 
+        function renderBatchCycleSlots() {
+            const container = document.getElementById('batchCycleSlots');
+            if (!container) return;
+
+            container.innerHTML = [0, 1].map(slotIdx => {
+                const statusKey = batchCycleState.slots[slotIdx];
+                const isTarget = batchCycleState.targetSlot === slotIdx;
+                const cfg = statusKey ? HW_STATUS_CONFIG[statusKey] : null;
+
+                return `
+                    <div onclick="focusBatchCycleSlot(${slotIdx})" class="cursor-pointer rounded-xl p-2.5 border-2 transition flex items-center justify-between gap-2 ${isTarget
+                        ? 'bg-white border-indigo-500 ring-2 ring-indigo-200'
+                        : 'bg-white/80 border-slate-200 hover:border-indigo-300'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isTarget ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">
+                                循環 ${slotIdx + 1}
+                            </span>
+                            ${cfg
+                                ? `<span class="text-xs font-bold px-2.5 py-1 rounded-lg ${cfg.solidClass}">${cfg.label}</span>`
+                                : `<span class="text-xs text-slate-400">空位置（點上方狀態放入）</span>`
+                            }
+                        </div>
+                        ${cfg
+                            ? `<button type="button" onclick="event.stopPropagation(); removeBatchCycleSlot(${slotIdx})" class="shrink-0 w-6 h-6 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-bold text-xs flex items-center justify-center transition" title="移除此框狀態">×</button>`
+                            : ''
+                        }
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.focusBatchCycleSlot = function(slotIdx) {
+            batchCycleState.targetSlot = slotIdx === 1 ? 1 : 0;
+            saveBatchCycleSlots();
+            renderBatchCycleSlots();
+        };
+
+        window.removeBatchCycleSlot = function(slotIdx) {
+            if (slotIdx !== 0 && slotIdx !== 1) return;
+            batchCycleState.slots[slotIdx] = null;
+            batchCycleState.targetSlot = slotIdx;
+            saveBatchCycleSlots();
+            renderBatchCycleSlots();
+            showToast(`已移除循環 ${slotIdx + 1} 框的狀態`);
+        };
+
+        window.clearAllBatchCycleSlots = function() {
+            batchCycleState.slots = [null, null];
+            batchCycleState.targetSlot = 0;
+            saveBatchCycleSlots();
+            renderBatchCycleSlots();
+            showToast("已清空循環點名框");
+        };
+
         window.selectStampMode = function(mode) {
             activeStampMode = mode;
+            const slots = batchCycleState.slots;
+            let assignedSlot = batchCycleState.targetSlot;
+            if (slots[0] === null && slots[1] === null) {
+                assignedSlot = 0;
+            } else if (slots[assignedSlot] !== null) {
+                const otherSlot = assignedSlot === 0 ? 1 : 0;
+                if (slots[otherSlot] === null) {
+                    assignedSlot = otherSlot;
+                }
+            }
+            slots[assignedSlot] = mode;
+            batchCycleState.targetSlot = (assignedSlot === 0 && slots[1] === null) ? 1 : assignedSlot;
+            saveBatchCycleSlots();
             renderStampPalette();
+            renderBatchCycleSlots();
+            showToast(`已將「${HW_STATUS_CONFIG[mode]?.label || mode}」放入循環 ${assignedSlot + 1} 框`);
         };
 
         function populateBatchHomeworkSelect() {
@@ -2346,6 +2592,7 @@
                 document.getElementById('batchHwGrid').innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">請先至「聯絡/平日作業」分頁設定 ${selectedDate} 的作業項目</p>`;
                 document.getElementById('batchHwStats').innerText = "0 項作業";
                 updateRegularRepeatButton(dayRec, "");
+                updateRegularWaivedButton(dayRec, "");
                 return;
             }
 
@@ -2364,6 +2611,7 @@
             const hwId = document.getElementById('batchHwSelect').value;
             const grid = document.getElementById('batchHwGrid');
             updateRegularRepeatButton(dayRec, hwId);
+            updateRegularWaivedButton(dayRec, hwId);
             if (!hwId) return;
 
             grid.innerHTML = '';
@@ -2396,13 +2644,19 @@
             const stRec = dayRec.studentRecords[studentId];
             if (!stRec) return;
 
-            if (activeStampMode === 'cycle') {
-                const currentKey = normalizeStatus(stRec.hwStatus[hwId]);
-                const nextIdx = (STATUS_KEYS.indexOf(currentKey) + 1) % STATUS_KEYS.length;
-                stRec.hwStatus[hwId] = STATUS_KEYS[nextIdx];
+            const activeSlots = batchCycleState.slots.filter(k => k && HW_STATUS_CONFIG[k]);
+            const currentKey = normalizeStatus(stRec.hwStatus[hwId]);
+
+            if (activeSlots.length >= 2) {
+                const idx = activeSlots.indexOf(currentKey);
+                const nextKey = idx >= 0 ? activeSlots[(idx + 1) % activeSlots.length] : activeSlots[0];
+                stRec.hwStatus[hwId] = nextKey;
+            } else if (activeSlots.length === 1) {
+                const onlyKey = activeSlots[0];
+                stRec.hwStatus[hwId] = (currentKey === onlyKey) ? 'submitted' : onlyKey;
             } else {
-                const currentKey = normalizeStatus(stRec.hwStatus[hwId]);
-                stRec.hwStatus[hwId] = (currentKey === activeStampMode) ? 'submitted' : activeStampMode;
+                const fallbackKey = HW_STATUS_CONFIG[activeStampMode] ? activeStampMode : 'submitted';
+                stRec.hwStatus[hwId] = (currentKey === fallbackKey) ? 'submitted' : fallbackKey;
             }
 
             saveState();
@@ -2659,6 +2913,7 @@
             const dayRec = ensureDateRecord(selectedDate);
             dayRec.homeworkList = dayRec.homeworkList.filter(h => h.id !== hwId);
             dayRec.hiddenFromParentRegular = (dayRec.hiddenFromParentRegular || []).filter(id => id !== hwId);
+            dayRec.waivedRegular = (dayRec.waivedRegular || []).filter(id => id !== hwId);
             CLASS_STUDENTS.forEach(s => {
                 delete dayRec.studentRecords[s.id].hwStatus[hwId];
             });
