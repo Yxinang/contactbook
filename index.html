@@ -375,7 +375,7 @@
                             <i data-lucide="clipboard-list" class="w-4 h-4 text-rose-600"></i>
                             <span>全班未繳交／需訂正作業追蹤總表（依座號姓名排序）</span>
                         </h2>
-                        <p class="text-xs text-slate-400">按座號 1～25 號排列，同生多日或重複項目集中呈現，交齊或訂正完成可直接點右側按鈕核銷</p>
+                        <p class="text-xs text-slate-400">按座號 1～25 號排列，點選作業名稱可跳轉至該日點名頁，或直接點右側按鈕核銷</p>
                     </div>
                     <span id="teacherUnpaidTotalBadge" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
                         共 0 筆待處理
@@ -1293,6 +1293,39 @@
             window.changeSelectedDate(getTodayStr());
         };
 
+        window.jumpToHomeworkPage = function(dateStr, type, itemId, studentId) {
+            if (!dateStr) return;
+            selectedDate = dateStr;
+            pendingHwSelection = [];
+            ensureDateRecord(selectedDate);
+
+            const datePicker = document.getElementById('teacherDatePicker');
+            if (datePicker) datePicker.value = selectedDate;
+
+            if (type === 'extra') {
+                window.switchTeacherTab('extraBoard');
+                const sel = document.getElementById('extraHwSelect');
+                if (sel && itemId && Array.from(sel.options).some(opt => opt.value === itemId)) {
+                    sel.value = itemId;
+                    renderExtraBoardPanel();
+                }
+                showToast(`已跳轉至 ${dateStr} 其他作業點名`);
+            } else {
+                window.switchTeacherTab('batchHw');
+                const sel = document.getElementById('batchHwSelect');
+                if (sel && itemId && Array.from(sel.options).some(opt => opt.value === itemId)) {
+                    sel.value = itemId;
+                    window.renderBatchHomeworkGrid();
+                }
+                if (studentId) {
+                    const stSel = document.getElementById('teacherStudentSelect');
+                    if (stSel) stSel.value = studentId;
+                }
+                showToast(`已跳轉至 ${dateStr} 平日作業點名`);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
         window.routeBySession = function() {
             const loginView = document.getElementById('loginView');
             const parentView = document.getElementById('parentView');
@@ -1850,7 +1883,9 @@
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded ${row.categoryBadgeClass}">${escapeHtml(row.category)}</span>
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${row.badgeClass}">${row.label}</span>
                                     </div>
-                                    <div class="font-bold text-sm text-slate-800 break-words">${escapeHtml(row.title)}</div>
+                                    <button type="button" onclick="jumpToHomeworkPage('${row.date}', '${row.type}', '${row.itemId}', '${row.studentId}')" class="font-bold text-sm text-slate-800 hover:text-indigo-700 underline decoration-slate-300 hover:decoration-indigo-500 text-left break-words transition" title="前往該日點名管理頁面">
+                                        ${escapeHtml(row.title)} →
+                                    </button>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'madeup')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition">
