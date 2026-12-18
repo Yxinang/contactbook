@@ -375,7 +375,7 @@
                             <i data-lucide="clipboard-list" class="w-4 h-4 text-rose-600"></i>
                             <span>全班未繳交／需訂正作業追蹤總表（依座號姓名排序）</span>
                         </h2>
-                        <p class="text-xs text-slate-400">按座號 1～25 號排列，同生多日或重複項目集中呈現，交齊可直接點「設已繳交」核銷</p>
+                        <p class="text-xs text-slate-400">按座號 1～25 號排列，同生多日或重複項目集中呈現，交齊或訂正完成可直接點右側按鈕核銷</p>
                     </div>
                     <span id="teacherUnpaidTotalBadge" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
                         共 0 筆待處理
@@ -1840,8 +1840,8 @@
                             <span class="font-bold text-sm text-slate-800">${escapeHtml(grp.studentName)}</span>
                             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${grp.items.length} 項</span>
                         </div>
-                        <button type="button" onclick="markStudentAllUnpaidResolved('${grp.studentId}', 'submitted')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
-                            此生全設已繳交
+                        <button type="button" onclick="markStudentAllUnpaidResolved('${grp.studentId}', 'madeup')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+                            此生全設已補交
                         </button>
                     </div>
                     <div class="space-y-2">
@@ -1856,11 +1856,11 @@
                                     <div class="font-bold text-sm text-slate-800 break-words">${escapeHtml(row.title)}</div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'submitted')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
-                                        設已繳交
-                                    </button>
                                     <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'madeup')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition">
                                         設已補交
+                                    </button>
+                                    <button type="button" onclick="markUnpaidItemResolved('${row.date}', '${row.studentId}', '${row.type}', '${row.itemId}', 'correction_done')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition">
+                                        設已訂正完成
                                     </button>
                                 </div>
                             </div>
@@ -1896,7 +1896,7 @@
             saveState();
             renderTeacherUnpaidTracker();
             const st = CLASS_STUDENTS.find(s => s.id === studentId);
-            showToast(`已將 ${st ? st.seat + '號 ' + st.name : ''} 的 ${rows.length} 項作業設為「${HW_STATUS_CONFIG[newStatus]?.label || '已繳交'}」`);
+            showToast(`已將 ${st ? st.seat + '號 ' + st.name : ''} 的 ${rows.length} 項作業設為「${HW_STATUS_CONFIG[newStatus]?.label || '已補交'}」`);
         };
 
         window.markUnpaidItemResolved = function(dateStr, studentId, type, itemId, newStatus) {
@@ -1915,7 +1915,7 @@
             saveState();
             renderTeacherUnpaidTracker();
             const st = CLASS_STUDENTS.find(s => s.id === studentId);
-            const label = HW_STATUS_CONFIG[newStatus]?.label || '已繳交';
+            const label = HW_STATUS_CONFIG[newStatus]?.label || '已補交';
             showToast(`已將 ${st ? st.seat + '號 ' + st.name : ''}（${dateStr}）登記為「${label}」`);
         };
 
